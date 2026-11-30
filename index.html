@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="auto">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5efe3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161a17" media="(prefers-color-scheme: dark)">
@@ -558,6 +558,9 @@ h2 { font-size: 1.2rem; }
   .nav button .ico .ic, .nav button .ico svg { width: 22px; height: 22px; }
   .fab { position: fixed; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
 }
+/* Pas de zoom : double-tap désactivé, champs en 16px (sinon iOS zoome dessus) */
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+input, select, textarea { font-size: max(16px, 1em); }
 </style>
 </head>
 <body>
@@ -675,7 +678,7 @@ h2 { font-size: 1.2rem; }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 20;
+const VERSION = 21;
 /** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
 const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
@@ -2214,6 +2217,9 @@ function rendre() {
 }
 
 /** Remonte en haut de la page (fenêtre et zone qui défile) */
+/* Pas de zoom au pincement (iOS ignore parfois user-scalable=no) */
+["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 function haut() { window.scrollTo(0, 0); const m = $("contenu"); if (m) m.scrollTop = 0; }
 function appliquerTheme() { document.documentElement.dataset.theme = etat.reglages.theme || "auto"; }
 
