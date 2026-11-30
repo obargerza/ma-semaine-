@@ -256,7 +256,7 @@ main { flex: 1; min-width: 0; padding: 24px 28px 110px; max-width: 1200px; margi
 .badge.verrou { opacity: .55; }
 .badge.verrou .em { filter: grayscale(1); }
 .badge h3 { font-size: 1rem; margin: 6px 0 2px; }
-.ligne-cat { display: grid; grid-template-columns: 52px 1fr 54px 44px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.ligne-cat { display: grid; grid-template-columns: 1fr 54px 44px; gap: 8px; align-items: center; margin-bottom: 8px; }
 .ligne-cat input[type=text] { min-height: 44px; border: 1px solid var(--bord); border-radius: 10px; padding: 0 10px; background: var(--surface); width: 100%; }
 .ligne-cat input[type=color] { width: 54px; height: 44px; border: 1px solid var(--bord); border-radius: 10px; padding: 2px; background: var(--surface); }
 .ligne-cat input.icone { text-align: center; font-size: 1.2rem; padding: 0 4px; }
@@ -397,7 +397,7 @@ h2 { font-size: 1.2rem; }
 .sep { font-size: .68rem; letter-spacing: .08em; }
 .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
 .pastille.big { width: 44px; height: 44px; border-radius: 12px; margin: 0; }
-.ligne-cat { grid-template-columns: 44px 1fr 54px 40px; }
+.ligne-cat { grid-template-columns: 1fr 54px 40px; }
 .badges { gap: 16px; }
 .badge .em { display: flex; justify-content: center; color: var(--accent); margin-bottom: 4px; }
 .badge.verrou .em { color: var(--gris); }
@@ -549,12 +549,14 @@ h2 { font-size: 1.2rem; }
    (évite qu'iOS la laisse flotter au milieu de l'écran, surtout en mode écran d'accueil). */
 @media (max-width: 859px) {
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-  .app { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .app { display: flex; flex-direction: column; position: fixed; inset: 0; height: auto; min-height: 0; }
   dialog { max-height: calc(100% - 24px); }
   main { flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; overflow-y: auto; -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 96px; }
-  .nav { position: relative; flex-shrink: 0; order: 2; }
-  .fab { position: absolute; }
+  .nav { position: relative; flex-shrink: 0; order: 2; padding: 4px 2px max(4px, env(safe-area-inset-bottom, 0px)); }
+  .nav button { min-height: 50px; font-size: .68rem; gap: 1px; }
+  .nav button .ico .ic, .nav button .ico svg { width: 22px; height: 22px; }
+  .fab { position: fixed; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
 }
 </style>
 </head>
@@ -673,7 +675,7 @@ h2 { font-size: 1.2rem; }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 19;
+const VERSION = 20;
 /** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
 const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
@@ -1306,10 +1308,10 @@ function serie(test) {
 }
 const testJour = catId => s => { const b = bilanJour(s, catId); return b.total ? b.taux === 100 : null; };
 function testPrieres(s) {
-  const l = tachesDu(s).filter(t => PRIERES.includes(norm(t.titre)));
+  // Nawafil et witr (les prières obligatoires ne sont pas dans le programme)
+  const l = tachesDu(s).filter(t => t.id === "tpl-nawafil");
   if (!l.length) return null;
-  const faites = new Set(l.filter(t => estValide(t.id, s)).map(t => norm(t.titre)));
-  return faites.size >= 5;
+  return estValide("tpl-nawafil", s);
 }
 /** Semaine parfaite : les 7 jours ont des tâches et tout est validé */
 function semaineParfaite(lundi) {
@@ -1347,7 +1349,7 @@ const BADGES = [
   { id: "premiere", icone: "leaf", nom: "Premier pas", desc: "Valider ta première tâche", val: c => c.totalValides, but: 1 },
   { id: "adhkar7", icone: "spark", nom: "Cœur qui se souvient", desc: "7 jours d'adhkar d'affilée", val: c => c.serieAdhkar, but: 7 },
   { id: "coran30", icone: "book", nom: "Compagnon du Coran", desc: "30 jours de Coran d'affilée", val: c => c.serieCoran, but: 30 },
-  { id: "prieres7", icone: "star", nom: "Pilier solide", desc: "Les 5 prières, 7 jours de suite", val: c => c.seriePrieres, but: 7 },
+  { id: "prieres7", icone: "star", nom: "Pilier solide", desc: "Nawafil et witr, 7 jours de suite", val: c => c.seriePrieres, but: 7 },
   { id: "semaine", icone: "trophy", nom: "Semaine parfaite", desc: "Une semaine entièrement validée", val: c => c.semParf, but: 1 },
   { id: "cent", icone: "medal", nom: "Centenaire", desc: "100 tâches validées", val: c => c.totalValides, but: 100 }
 ];
@@ -2103,22 +2105,21 @@ function pageReglages() {
   const segT = (v, l) => `<button type="button" data-action="theme" data-theme="${v}" aria-pressed="${th === v}">${l}</button>`;
   const lignes = etat.categories.map(c => `
     <div class="ligne-cat">
-      <span class="pastille big" style="background:${esc(c.couleur)}" aria-hidden="true"></span>
       <input type="text" maxlength="40" value="${esc(c.nom)}" data-cat="${esc(c.id)}" data-champ="nom" aria-label="Nom de la catégorie">
       <input type="color" value="${esc(c.couleur)}" data-cat="${esc(c.id)}" data-champ="couleur" aria-label="Couleur de ${esc(c.nom)}">
       <button type="button" class="ico-btn" data-action="cat-suppr" data-cat="${esc(c.id)}" aria-label="Supprimer la catégorie ${esc(c.nom)}">${ico("trash")}</button>
     </div>`).join("");
   return `
-  <div class="entete"><div><h1>Réglages</h1><p class="sous">Tout reste sur cet appareil, sans compte ni internet.</p></div></div>
+  <div class="entete"><div><h1>Réglages</h1><p class="sous">Tout reste sur cet appareil, sans compte ni internet. Version ${VERSION}.</p></div></div>
   <div class="pile">
     <section class="carte"><h2>Thème</h2>
       <div class="segment" role="group" aria-label="Thème">${segT("clair", ico("sun", "ic-inline") + " Clair")}${segT("sombre", ico("moon", "ic-inline") + " Sombre")}${segT("auto", "Auto")}</div></section>
     <section class="carte"><h2>Catégories</h2>
-      <p class="petit">Modifie le nom, l'icône (un emoji) ou la couleur : c'est enregistré automatiquement.</p>
+      <p class="petit">Modifie le nom ou la couleur : c'est enregistré automatiquement.</p>
       ${lignes}
       <button type="button" class="btn" data-action="cat-ajout">+ Nouvelle catégorie</button></section>
     <section class="carte"><h2>Modèle de départ</h2>
-      <p class="petit">Les 5 prières, adhkar du matin et du soir, Coran chaque jour, sourate Al-Kahf le vendredi, jeûne le lundi et le jeudi, 30 min de lecture et 30 min d'apprentissage. Les horaires sont indicatifs : modifie-les selon ta ville.</p>
+      <p class="petit">Ton programme organisé par moments : adhkar, istighfar, hizb, révision d'une sourate par jour, 3 nouvelles pages, arabe, Adobe, Doha, nawafil et witr, jeûne lundi et jeudi, qiyam, Al-Kahf le vendredi.</p>
       <button type="button" class="btn" data-action="modele">${ico("refresh", "ic-inline")} Revenir au modèle de départ</button></section>
     <section class="carte"><h2>Sauvegarde</h2>
       <p class="petit">Exporte régulièrement tes données dans un fichier : il te permet de les retrouver sur un autre appareil ou après avoir vidé le navigateur.</p>

@@ -1,5 +1,5 @@
 /* Ma Semaine : fonctionne hors ligne. Change VERSION à chaque mise à jour de l'application. */
-const VERSION = "ma-semaine-v19";
+const VERSION = "ma-semaine-v20";
 const FICHIERS = ["./", "index.html", "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
