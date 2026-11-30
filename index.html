@@ -663,7 +663,9 @@ h2 { font-size: 1.2rem; }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 16;
+const VERSION = 17;
+/** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
+const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
 const ICONES = {
  "x": "<path d=\"M7 7l10 10M17 7L7 17\"/>", "note": "<path d=\"M5 4h14v12H9l-4 4z\"/><path d=\"M8.5 9h7M8.5 12.5h4\"/>","sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"3\"/><path d=\"M3 9.5h18M8 2.5v3M16 2.5v3\"/>", "programme": "<rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "chart": "<path d=\"M4 20V11M10 20V5M16 20v-7M21 20H3\"/>", "medal": "<circle cx=\"12\" cy=\"15\" r=\"6\"/><path d=\"M8.5 10L6 3h4l2 4 2-4h4l-2.5 7\"/>", "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "edit": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2.5\"/><path d=\"M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"/>", "download": "<path d=\"M12 4v11M7 10l5 5 5-5M4 20h16\"/>", "upload": "<path d=\"M12 15V4M7 9l5-5 5 5M4 20h16\"/>", "refresh": "<path d=\"M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5\"/>", "flame": "<path d=\"M12 3c1 3.5 5 5.5 5 10.5A5 5 0 0 1 7 13.5c0-2 .8-3.6 2-4.8.2 1.8 1 2.8 2 3.3C10.6 9 10.8 6 12 3z\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "alert": "<path d=\"M12 8v5M12 16.5v.5\"/><path d=\"M10.3 4.2L2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z\"/>", "moon": "<path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/>", "auto": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 4a8 8 0 0 1 0 16z\" fill=\"currentColor\"/>", "leaf": "<path d=\"M5 19c0-8 5-13 14-14 0 9-5 14-13 14z\"/><path d=\"M5 19l7-7\"/>", "spark": "<path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6\"/>", "book": "<path d=\"M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z\"/><path d=\"M12 6v13.5\"/>", "star": "<path d=\"M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9 6.7 19.6l1-5.8L3.5 9.7l5.9-.9z\"/>", "trophy": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3 3 0 0 0 7 10.5M17 6h3v1.5A3 3 0 0 1 17 10.5\"/>"};
@@ -753,6 +755,7 @@ function etatInitial() {
     record: 0,
     recordsCategories: {},
     notesJour: {},
+    debutSuivi: aujourdhui() > DEBUT_SUIVI_DEFAUT ? aujourdhui() : DEBUT_SUIVI_DEFAUT,
     reglages: { theme: "auto" }
   };
 }
@@ -825,6 +828,7 @@ function migrer(d) {
     record: Number(d.record) || 0,
     recordsCategories: d.recordsCategories && typeof d.recordsCategories === "object" ? d.recordsCategories : {},
     notesJour: d.notesJour && typeof d.notesJour === "object" ? d.notesJour : {},
+    debutSuivi: typeof d.debutSuivi === "string" ? d.debutSuivi : DEBUT_SUIVI_DEFAUT,
     reglages: Object.assign({ theme: "auto" }, d.reglages || {})
   };
   res.categories = res.categories.map(c => ({
@@ -846,6 +850,11 @@ function migrer(d) {
     dateFin: t.dateFin || null,
     exclusions: Array.isArray(t.exclusions) ? t.exclusions : []
   }));
+  // Version 17 : le suivi commence le 1er décembre 2026 ; les coches d'avant sont retirées.
+  if (v < 17) {
+    [res.validations, res.notesJour].forEach(o => Object.keys(o).forEach(k => { if (k.slice(k.lastIndexOf("|") + 1) < res.debutSuivi) delete o[k]; }));
+    res.badges = []; res.record = 0; res.recordsCategories = {};
+  }
   return res;
 }
 
@@ -1037,6 +1046,7 @@ function triHeure(a, b) {
 }
 /** Occurrences d'un jour (filtrées éventuellement par catégorie), triées par heure */
 function tachesDu(s, catId) {
+  if (etat.debutSuivi && s < etat.debutSuivi) return [];
   return etat.taches.filter(t => (!catId || t.categorieId === catId) && aOccurrence(t, s)).sort(triHeure);
 }
 function bilanJour(s, catId) {
@@ -1789,7 +1799,7 @@ function pageSemaine() {
     if (!l.length) return;
     corps += `<div class="mo"><h3>${esc(nomMomentJour(m.id, sel))}</h3><ul>${l.map(t => htmlLigne(t, sel, futur)).join("")}</ul></div>`;
   });
-  if (!corps) corps = `<p class="jd-info">Rien de prévu ce jour-là.</p>`;
+  if (!corps) corps = etat.debutSuivi && sel < etat.debutSuivi ? `<p class="jd-info">Ton suivi commence le ${esc(fmtLong.format(parseYmd(etat.debutSuivi)))}.</p>` : `<p class="jd-info">Rien de prévu ce jour-là.</p>`;
   const info = futur ? `<p class="jd-info">Jour à venir : tu pourras cocher le jour même.</p>`
     : sel === auj ? "" : `<p class="jd-info">Jour passé : tu peux encore corriger tes coches.</p>`;
   const nav = `<div class="nav-sem">
@@ -1820,7 +1830,7 @@ function premierJourDonnees() {
   let min = aujourdhui();
   etat.taches.forEach(t => { if (t.date && t.date < min) min = t.date; });
   Object.keys(etat.validations).forEach(k => { const d = k.slice(k.lastIndexOf("|") + 1); if (d < min) min = d; });
-  return min;
+  return etat.debutSuivi && min < etat.debutSuivi ? etat.debutSuivi : min;
 }
 function pageSemaines() {
   const auj = aujourdhui(), lundiAuj = lundiDe(auj);
