@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5efe3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161a17" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ma Semaine">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<title>Ma Semaine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+<style>
+/* =========================================================
+   DESIGN : couleurs (thème clair / sombre / auto)
+   ========================================================= */
+:root {
+  --fond: #f5efe3;
+  --surface: #fffdf8;
+  --surface2: #efe7d7;
+  --texte: #283028;
+  --texte2: #5b6358;
+  --bord: #e0d5c1;
+  --prim: #2f6b4f;
+  --prim-fonce: #24553e;
+  --sur-prim: #ffffff;
+  --prim-clair: #dcebe0;
+  --ok: #2b8552;
+  --orange: #b86f0e;
+  --rouge: #bf4434;
+  --gris: #8d8f86;
+  --ok-fond: #d4eedd;
+  --orange-fond: #fbe5c2;
+  --rouge-fond: #f6d2cb;
+  --gris-fond: #ebe8e0;
+  --ombre: 0 1px 2px rgba(60,50,30,.06), 0 4px 14px rgba(60,50,30,.07);
+  --rayon: 16px;
+  --rayon-p: 10px;
+}
+:root[data-theme="sombre"] {
+  --fond: #161a17; --surface: #1f241f; --surface2: #293029; --texte: #ece8de; --texte2: #b4b1a5;
+  --bord: #363d35; --prim: #7cc29a; --prim-fonce: #9ad3b2; --sur-prim: #10231a; --prim-clair: #243a2d;
+  --ok: #5cc68a; --orange: #e8a64a; --rouge: #ec7a6a; --gris: #81857b;
+  --ok-fond: #1f3d2b; --orange-fond: #4a3817; --rouge-fond: #4b2521; --gris-fond: #2a2d29;
+  --ombre: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --fond: #161a17; --surface: #1f241f; --surface2: #293029; --texte: #ece8de; --texte2: #b4b1a5;
+    --bord: #363d35; --prim: #7cc29a; --prim-fonce: #9ad3b2; --sur-prim: #10231a; --prim-clair: #243a2d;
+    --ok: #5cc68a; --orange: #e8a64a; --rouge: #ec7a6a; --gris: #81857b;
+    --ok-fond: #1f3d2b; --orange-fond: #4a3817; --rouge-fond: #4b2521; --gris-fond: #2a2d29;
+    --ombre: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+  }
+}
+
+/* =========================================================
+   DESIGN : base et mise en page
+   ========================================================= */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--fond); color: var(--texte);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px; line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--prim); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h1 { font-size: 1.55rem; }
+h2 { font-size: 1.15rem; margin-bottom: .6rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.app { display: flex; min-height: 100vh; }
+main { flex: 1; min-width: 0; padding: 24px 28px 110px; max-width: 1200px; margin: 0 auto; }
+
+/* Navigation : menu latéral (bureau) */
+.nav {
+  width: 230px; flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+  background: var(--surface); border-right: 1px solid var(--bord);
+  display: flex; flex-direction: column; gap: 4px; padding: 20px 12px;
+}
+.marque { display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px; font-weight: 700; font-size: 1.2rem; color: var(--prim); }
+.marque span { font-size: 1.5rem; }
+.nav button {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px;
+  border: 0; background: transparent; border-radius: 12px; padding: 0 14px; text-align: left; color: var(--texte2);
+}
+.nav button .ico { font-size: 1.25rem; width: 26px; text-align: center; }
+.nav button:hover { background: var(--surface2); }
+.nav button[aria-current="page"] { background: var(--prim-clair); color: var(--prim-fonce); font-weight: 650; }
+
+/* Navigation : barre du bas (téléphone) */
+@media (max-width: 859px) {
+  .app { display: block; }
+  main { padding: 16px 16px calc(150px + env(safe-area-inset-bottom)); }
+  .nav {
+    position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; top: auto; width: auto; height: auto;
+    flex-direction: row; justify-content: space-around; gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-right: 0; border-top: 1px solid var(--bord); box-shadow: 0 -2px 12px rgba(0,0,0,.06);
+  }
+  .marque { display: none; }
+  .nav button { flex-direction: column; gap: 2px; justify-content: center; min-height: 56px; padding: 4px 2px; font-size: .72rem; text-align: center; }
+  .nav button .ico { width: auto; font-size: 1.3rem; }
+  h1 { font-size: 1.3rem; }
+}
+
+/* Cartes et éléments communs */
+.entete { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+.sous { color: var(--texte2); margin: 4px 0 0; }
+.carte { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); box-shadow: var(--ombre); padding: 16px 18px; }
+.grille-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.chiffre { font-size: 1.8rem; font-weight: 700; }
+.petit { font-size: .85rem; color: var(--texte2); }
+.pile > * + * { margin-top: 18px; }
+.barre { height: 12px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.barre > i { display: block; height: 100%; background: var(--prim); border-radius: 99px; transition: width .4s; }
+.barre.ok > i { background: var(--ok); }
+.ferie { display: inline-block; background: var(--orange-fond); color: var(--texte); border-radius: 99px; padding: 2px 10px; font-size: .8rem; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px;
+  border-radius: 12px; border: 1px solid var(--bord); background: var(--surface); color: var(--texte);
+}
+.btn:hover { background: var(--surface2); }
+.btn.prim { background: var(--prim); color: var(--sur-prim); border-color: var(--prim); font-weight: 600; }
+.btn.prim:hover { background: var(--prim-fonce); }
+.btn.danger { color: var(--rouge); border-color: var(--rouge); }
+.btn.mini { min-height: 36px; padding: 0 10px; font-size: .9rem; }
+.groupe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.segment { display: inline-flex; background: var(--surface2); border-radius: 12px; padding: 3px; }
+.segment button { border: 0; background: transparent; min-height: 40px; padding: 0 14px; border-radius: 10px; color: var(--texte2); }
+.segment button[aria-pressed="true"] { background: var(--surface); color: var(--texte); font-weight: 600; box-shadow: var(--ombre); }
+
+/* Citation du jour */
+.citation { margin: 0 0 18px; border-left: 5px solid var(--prim); background: var(--prim-clair); border-radius: var(--rayon); padding: 14px 18px; }
+.citation p { margin: 0; font-size: 1.05rem; font-style: italic; }
+.citation footer { margin-top: 6px; font-size: .85rem; color: var(--texte2); }
+
+/* =========================================================
+   DESIGN : tâches
+   ========================================================= */
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.tache {
+  display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--bord);
+  border-left: 6px solid var(--cat, var(--gris)); border-radius: 14px; padding: 10px 12px; box-shadow: var(--ombre);
+}
+.tache .corps { flex: 1; min-width: 0; }
+.tache .titre { font-weight: 600; }
+.tache .heure { font-variant-numeric: tabular-nums; color: var(--texte2); margin-right: 6px; font-weight: 600; }
+.tache .meta { font-size: .82rem; color: var(--texte2); }
+.tache .note { font-size: .85rem; color: var(--texte2); margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tache .actions { display: flex; gap: 2px; }
+.ico-btn { border: 0; background: transparent; width: 40px; height: 40px; border-radius: 10px; font-size: 1.05rem; }
+.ico-btn:hover { background: var(--surface2); }
+.valider {
+  min-width: 104px; min-height: 44px; border-radius: 12px; border: 2px solid var(--gris); background: transparent;
+  color: var(--texte2); font-weight: 600; padding: 0 10px;
+}
+.st-afaire .valider { border-color: var(--gris); }
+.st-retard { background: var(--rouge-fond); }
+.st-retard .valider { border-color: var(--rouge); color: var(--rouge); }
+.st-retard .titre { color: var(--rouge); }
+.st-ok { background: var(--ok-fond); }
+.st-ok .valider { background: var(--ok); border-color: var(--ok); color: #fff; }
+:root[data-theme="sombre"] .st-ok .valider { color: #0f2318; }
+.st-ok .titre { text-decoration: line-through; color: var(--ok); }
+.vide { color: var(--texte2); padding: 18px; text-align: center; border: 2px dashed var(--bord); border-radius: var(--rayon); }
+@media (max-width: 600px) {
+  .tache { flex-wrap: wrap; }
+  .tache .corps { flex-basis: calc(100% - 130px); }
+  .tache .actions { width: 100%; justify-content: flex-end; margin-top: -4px; }
+  .valider { min-width: 96px; }
+}
+
+/* =========================================================
+   DESIGN : calendrier
+   ========================================================= */
+.barre-cal { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.titre-cal { font-size: 1.2rem; font-weight: 650; }
+.mois { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.mois .jsem { text-align: center; font-size: .8rem; font-weight: 600; color: var(--texte2); padding: 4px 0; }
+.cellule {
+  position: relative; min-height: 92px; border-radius: 12px; border: 1px solid var(--bord); background: var(--surface);
+  padding: 6px 7px; text-align: left; display: flex; flex-direction: column; gap: 2px; overflow: hidden;
+}
+.cellule:hover { filter: brightness(.97); }
+.cellule .num { font-weight: 700; }
+.cellule .hij { font-size: .72rem; color: var(--texte2); position: absolute; top: 7px; right: 8px; }
+.cellule .fer { font-size: .7rem; color: var(--orange); font-weight: 600; line-height: 1.15; }
+.cellule .cpt { margin-top: auto; font-size: .75rem; color: var(--texte2); }
+.cellule.vert { background: var(--ok-fond); border-color: var(--ok); }
+.cellule.orange { background: var(--orange-fond); border-color: var(--orange); }
+.cellule.rouge { background: var(--rouge-fond); border-color: var(--rouge); }
+.cellule.futur, .cellule.sans { background: var(--gris-fond); }
+.cellule.hors { opacity: .45; }
+.cellule.auj { box-shadow: 0 0 0 3px var(--prim); }
+.cellule.auj .num { color: var(--prim-fonce); }
+@media (max-width: 600px) {
+  .mois { gap: 3px; }
+  .cellule { min-height: 62px; padding: 4px; border-radius: 9px; }
+  .cellule .hij { position: static; font-size: .65rem; }
+  .cellule .fer { font-size: 0; }
+  .cellule .fer::before { content: "●"; font-size: .7rem; }
+  .cellule .cpt { font-size: .65rem; }
+}
+.legende { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: .85rem; color: var(--texte2); }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.legende i { width: 16px; height: 16px; border-radius: 5px; display: inline-block; border: 1px solid var(--bord); }
+
+.semaine { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.col-jour { background: var(--surface); border: 1px solid var(--bord); border-radius: 14px; padding: 8px; min-height: 160px; }
+.col-jour.auj { box-shadow: 0 0 0 3px var(--prim); }
+.col-jour .tete { width: 100%; border: 0; background: transparent; text-align: left; padding: 2px 2px 6px; border-radius: 8px; }
+.col-jour .tete:hover { background: var(--surface2); }
+.col-jour .tete b { display: block; }
+.puce {
+  display: flex; align-items: center; gap: 6px; border-left: 4px solid var(--cat, var(--gris)); background: var(--surface2);
+  border-radius: 8px; padding: 2px 4px 2px 2px; margin-top: 5px; font-size: .8rem;
+}
+.puce .chk { flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px; border: 2px solid var(--gris); background: var(--surface); font-weight: 700; color: #fff; }
+.puce .lib { flex: 1; min-width: 0; border: 0; background: transparent; text-align: left; padding: 4px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.puce.st-ok { background: var(--ok-fond); }
+.puce.st-ok .chk { background: var(--ok); border-color: var(--ok); }
+.puce.st-ok .lib { text-decoration: line-through; color: var(--ok); }
+.puce.st-retard { background: var(--rouge-fond); }
+.puce.st-retard .chk { border-color: var(--rouge); }
+.puce.st-retard .lib { color: var(--rouge); }
+@media (max-width: 1050px) {
+  .semaine { grid-template-columns: 1fr; }
+  .col-jour { min-height: 0; }
+  .puce { font-size: .9rem; }
+  .puce .chk { width: 36px; height: 36px; }
+}
+
+/* =========================================================
+   DESIGN : stats, badges, réglages
+   ========================================================= */
+.graph svg { width: 100%; height: auto; display: block; }
+.graph text { fill: var(--texte2); font-size: 11px; }
+.table-cat { width: 100%; border-collapse: collapse; }
+.table-cat td, .table-cat th { padding: 8px 6px; border-bottom: 1px solid var(--bord); text-align: left; vertical-align: middle; }
+.table-cat th { font-size: .8rem; color: var(--texte2); font-weight: 600; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.badge { text-align: center; }
+.badge .em { font-size: 2.6rem; display: block; }
+.badge.verrou { opacity: .55; }
+.badge.verrou .em { filter: grayscale(1); }
+.badge h3 { font-size: 1rem; margin: 6px 0 2px; }
+.ligne-cat { display: grid; grid-template-columns: 52px 1fr 54px 44px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.ligne-cat input[type=text] { min-height: 44px; border: 1px solid var(--bord); border-radius: 10px; padding: 0 10px; background: var(--surface); width: 100%; }
+.ligne-cat input[type=color] { width: 54px; height: 44px; border: 1px solid var(--bord); border-radius: 10px; padding: 2px; background: var(--surface); }
+.ligne-cat input.icone { text-align: center; font-size: 1.2rem; padding: 0 4px; }
+
+/* Sous-titres de groupes (Obligatoire / Spécifique) et séparateurs de la vue semaine */
+.sous-titre { font-size: 1rem; font-weight: 650; margin: 18px 0 8px; color: var(--texte); }
+.sous-titre:first-child { margin-top: 0; }
+.sep { margin-top: 10px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--texte2); }
+
+/* Bouton flottant d'ajout */
+.fab {
+  position: fixed; z-index: 25; right: 22px; bottom: 22px; width: 60px; height: 60px; border-radius: 50%;
+  border: 0; background: var(--prim); color: var(--sur-prim); font-size: 2rem; box-shadow: 0 6px 18px rgba(0,0,0,.2);
+}
+@media (max-width: 859px) { .fab { bottom: calc(84px + env(safe-area-inset-bottom)); right: 16px; } }
+
+/* =========================================================
+   DESIGN : fenêtres (formulaire, choix), notifications, confettis
+   ========================================================= */
+dialog {
+  border: 0; border-radius: 20px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
+  background: var(--surface); color: var(--texte); box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+dialog::backdrop { background: rgba(20,25,20,.45); }
+.dlg-corps { padding: 20px; }
+.dlg-pied { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--bord); position: sticky; bottom: 0; background: var(--surface); }
+.champ { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.champ label, .champ legend { font-weight: 600; font-size: .9rem; }
+.champ input, .champ select, .champ textarea {
+  min-height: 46px; border: 1px solid var(--bord); border-radius: 10px; padding: 8px 12px; background: var(--fond); width: 100%;
+}
+.champ textarea { min-height: 70px; resize: vertical; }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+fieldset.champ { border: 0; padding: 0; margin: 0 0 12px; }
+.jours { display: flex; flex-wrap: wrap; gap: 6px; }
+.jours label { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 44px; border: 1px solid var(--bord); border-radius: 10px; font-weight: 500; cursor: pointer; }
+.jours input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.jours input:checked + span { font-weight: 700; color: var(--prim-fonce); }
+.jours label:has(input:checked) { background: var(--prim-clair); border-color: var(--prim); }
+.jours label:focus-within { outline: 3px solid var(--prim); }
+.erreur { color: var(--rouge); font-size: .9rem; min-height: 1.2em; margin: 0; }
+.cache { display: none !important; }
+
+#toasts { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); top: 16px; display: flex; flex-direction: column; gap: 8px; align-items: center; width: min(460px, calc(100vw - 24px)); pointer-events: none; }
+.toast { background: var(--texte); color: var(--fond); padding: 12px 18px; border-radius: 14px; box-shadow: var(--ombre); font-weight: 500; animation: entre .3s ease; pointer-events: auto; }
+.toast.badge-t { background: var(--prim); color: var(--sur-prim); }
+@keyframes entre { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+#confettis { position: fixed; inset: 0; z-index: 55; pointer-events: none; width: 100vw; height: 100vh; }
+.alerte { background: var(--rouge-fond); border: 1px solid var(--rouge); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+/* ===== Refonte visuelle : sobre, élégante ===== */
+:root {
+  --fond:#f6f2ea; --surface:#fffdf9; --surface2:#f0eade; --texte:#1c2a23; --texte2:#5d685f;
+  --bord:#e3dac7; --prim:#1f4d3a; --prim-fonce:#163a2b; --sur-prim:#fffdf9; --prim-clair:#e4ece5;
+  --accent:#a8854a; --ok:#2e7656; --orange:#a8701c; --rouge:#a2473a; --gris:#8c948e;
+  --ok-fond:#e2efe7; --orange-fond:#f7eed9; --rouge-fond:#f5e2dc; --gris-fond:#eeece6;
+  --ombre:0 1px 2px rgba(40,35,20,.04), 0 6px 20px rgba(40,35,20,.05);
+}
+:root[data-theme="sombre"] {
+  --fond:#111714; --surface:#18201b; --surface2:#212b25; --texte:#ede9df; --texte2:#a7b0a9;
+  --bord:#2b3730; --prim:#9fc9b0; --prim-fonce:#c4e3d0; --sur-prim:#10201a; --prim-clair:#223329;
+  --accent:#d6b26f; --ok:#7cc29a; --orange:#e3a955; --rouge:#e88a7b; --gris:#7e867f;
+  --ok-fond:#1d3328; --orange-fond:#3d2f17; --rouge-fond:#3d211d; --gris-fond:#222823;
+  --ombre:0 1px 2px rgba(0,0,0,.25), 0 6px 20px rgba(0,0,0,.2);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --fond:#111714; --surface:#18201b; --surface2:#212b25; --texte:#ede9df; --texte2:#a7b0a9;
+    --bord:#2b3730; --prim:#9fc9b0; --prim-fonce:#c4e3d0; --sur-prim:#10201a; --prim-clair:#223329;
+    --accent:#d6b26f; --ok:#7cc29a; --orange:#e3a955; --rouge:#e88a7b; --gris:#7e867f;
+    --ok-fond:#1d3328; --orange-fond:#3d2f17; --rouge-fond:#3d211d; --gris-fond:#222823;
+    --ombre:0 1px 2px rgba(0,0,0,.25), 0 6px 20px rgba(0,0,0,.2);
+  }
+}
+h1, h2, h3, .chiffre, .marque .nom-app, .titre-cal, .citation p, .badge h3, .sous-titre {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-weight: 600; letter-spacing: .01em;
+}
+h1 { font-size: 1.85rem; }
+h2 { font-size: 1.2rem; }
+.sous { font-size: .95rem; }
+.ic {
+  display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.ic-inline { width: .95em; height: .95em; vertical-align: -.12em; margin-right: 2px; }
+.ic-lg { width: 46px; height: 46px; stroke-width: 1.2; }
+.nav .ico { display: flex; align-items: center; justify-content: center; width: 26px; color: var(--texte2); }
+.nav .ic { width: 21px; height: 21px; }
+.nav button { font-weight: 450; }
+.nav button[aria-current="page"] { background: var(--prim-clair); color: var(--prim); font-weight: 600; }
+.nav button[aria-current="page"] .ico { color: var(--prim); }
+.logo { width: 34px; height: 34px; flex-shrink: 0; color: var(--prim); }
+.marque { color: var(--texte); gap: 11px; padding-bottom: 22px; }
+.marque .nom-app { font-size: 1.2rem; }
+.fab { background: var(--prim); box-shadow: 0 8px 22px rgba(20,40,30,.22); }
+.fab .ic { width: 26px; height: 26px; stroke-width: 1.8; }
+.alerte-ic .ic { width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; }
+.carte { padding: 22px 24px; box-shadow: var(--ombre); }
+.citation { background: var(--prim-clair); border-left: 2px solid var(--accent); border-radius: 14px; }
+.citation p { font-style: italic; font-size: 1.1rem; }
+.chiffre { font-size: 1.85rem; }
+.chiffre .ic { width: .85em; height: .85em; color: var(--accent); }
+.barre { height: 6px; }
+.barre > i { background: var(--prim); }
+.barre.ok > i { background: var(--ok); }
+.btn { border-radius: 999px; padding: 0 18px; font-weight: 500; }
+.btn.prim { background: var(--prim); border-color: var(--prim); color: var(--sur-prim); }
+.btn.prim:hover { background: var(--prim-fonce); }
+.btn .ic { width: 1.05em; height: 1.05em; }
+.segment, .segment button { border-radius: 999px; }
+.tache { border: 1px solid var(--bord); border-left: 3px solid var(--cat, var(--gris)); box-shadow: none; border-radius: 14px; padding: 12px 14px; background: var(--surface); }
+.tache .heure { color: var(--texte); font-weight: 600; }
+.tache .titre { font-weight: 560; }
+.ico-btn { width: 38px; height: 38px; border-radius: 999px; color: var(--texte2); }
+.ico-btn .ic { width: 17px; height: 17px; }
+.ico-btn:hover { background: var(--surface2); color: var(--texte); }
+.valider { border-radius: 999px; min-height: 42px; min-width: 112px; font-weight: 500; font-size: .92rem; border: 1px solid var(--bord); color: var(--texte2); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.valider .ic { width: 15px; height: 15px; stroke-width: 2; }
+.st-afaire .valider { border-color: var(--bord); }
+.st-ok { background: var(--ok-fond); border-color: transparent; }
+.st-ok .valider { background: var(--ok); border-color: var(--ok); color: #fff; }
+:root[data-theme="sombre"] .st-ok .valider { color: #0f2318; }
+.st-ok .titre { color: var(--ok); }
+.st-retard { background: var(--rouge-fond); border-color: transparent; }
+.st-retard .valider { border-color: var(--rouge); color: var(--rouge); background: transparent; }
+.st-retard .titre { color: var(--rouge); }
+.cellule { border-radius: 12px; }
+.cellule.vert { background: var(--ok-fond); border-color: transparent; }
+.cellule.orange { background: var(--orange-fond); border-color: transparent; }
+.cellule.rouge { background: var(--rouge-fond); border-color: transparent; }
+.cellule.futur, .cellule.sans { background: var(--gris-fond); border-color: transparent; }
+.cellule.auj { box-shadow: 0 0 0 2px var(--prim); }
+.puce { border-radius: 9px; border-left-width: 3px; }
+.puce .chk { border-radius: 999px; width: 28px; height: 28px; color: var(--ok); }
+.puce.st-ok .chk { background: var(--ok); color: #fff; }
+.puce .chk .ic { width: 14px; height: 14px; stroke-width: 2.2; }
+.col-jour { border-radius: 16px; }
+.sep { font-size: .68rem; letter-spacing: .08em; }
+.pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+.pastille.big { width: 44px; height: 44px; border-radius: 12px; margin: 0; }
+.ligne-cat { grid-template-columns: 44px 1fr 54px 40px; }
+.badges { gap: 16px; }
+.badge .em { display: flex; justify-content: center; color: var(--accent); margin-bottom: 4px; }
+.badge.verrou .em { color: var(--gris); }
+.badge h3 { font-size: 1.05rem; }
+.sous-titre { font-size: 1.05rem; margin: 22px 0 8px; }
+.sous-titre:first-child { margin-top: 0; }
+#toasts .toast { border-radius: 999px; padding: 11px 20px; font-size: .92rem; }
+.toast.badge-t { background: var(--accent); color: #1c2a23; }
+
+/* Téléphone : cartes du Programme sur une seule ligne, libellés de la barre du bas plus compacts */
+@media (max-width: 600px) {
+  .tache.prog { flex-wrap: nowrap; }
+  .tache.prog .corps { flex-basis: auto; }
+  .tache.prog .actions { width: auto; margin-top: 0; }
+}
+@media (max-width: 859px) {
+  .nav button span:last-child { font-size: .66rem; white-space: nowrap; }
+  .nav button { min-width: 0; }
+}
+
+/* Rail vertical d'étapes : il se remplit de vert au fil de la journée, rouge si une étape est sautée */
+.etapes { position: relative; padding-left: 34px; }
+.etapes::before { content: ""; position: absolute; left: 13px; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--gris-fond); }
+.etapes .tache { position: relative; }
+.etapes .tache::after { content: ""; position: absolute; left: -21px; top: -6px; bottom: -6px; width: 3px; background: transparent; }
+.etapes .tache::before { content: ""; position: absolute; left: -27px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--gris); z-index: 1; box-sizing: border-box; }
+.etapes .tache.st-ok::after { background: var(--ok); }
+.etapes .tache.st-ok::before { background: var(--ok); border-color: var(--ok); }
+.etapes .tache.st-retard::after { background: var(--rouge); }
+.etapes .tache.st-retard::before { background: var(--rouge); border-color: var(--rouge); }
+.etapes .sous-titre { margin-left: -4px; }
+
+/* Planning de la semaine : moments en lignes, jours en colonnes */
+.matrice-wrap { overflow-x: auto; border: 1px solid var(--bord); border-radius: 16px; background: var(--surface); -webkit-overflow-scrolling: touch; }
+.matrice { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1000px; table-layout: fixed; }
+.matrice th, .matrice td { border-bottom: 1px solid var(--bord); border-left: 1px solid var(--bord); vertical-align: top; padding: 8px; text-align: left; }
+.matrice thead th { background: var(--surface2); font-weight: 400; }
+.matrice .coin, .matrice .mom { width: 112px; position: sticky; left: 0; z-index: 2; background: var(--surface2); border-left: 0; }
+.matrice .mom { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--prim); font-weight: 700; }
+.matrice thead th.auj { box-shadow: inset 0 -3px 0 var(--prim); background: var(--prim-clair); }
+.matrice td.auj { background: color-mix(in srgb, var(--prim-clair) 45%, transparent); }
+.tete-j { border: 0; background: transparent; text-align: left; padding: 0; width: 100%; color: var(--texte); }
+.tete-j b { display: block; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 1rem; }
+.tete-j small { display: block; font-size: .72rem; color: var(--texte2); line-height: 1.3; }
+.tete-j small.fer { color: var(--orange); font-weight: 600; }
+.note-j { font-weight: 700; margin-top: 6px; font-size: .95rem; }
+.matrice .barre { margin-top: 4px; }
+.matrice .puce { margin: 0 0 5px; }
+.matrice .puce .lib { white-space: normal; font-size: .8rem; line-height: 1.25; padding: 5px 0; }
+
+/* =========================================================
+   PLANNING DE LA SEMAINE (écran principal, pensé téléphone)
+   ========================================================= */
+.sem { max-width: 640px; margin: 0 auto; }
+.sem-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.sem-tete h1 { font-size: 1.15rem; white-space: nowrap; }
+.sem-tete .sous { font-size: .85rem; margin-top: 2px; }
+.nav-sem { display: flex; gap: 6px; flex-shrink: 0; }
+.nav-sem .btn { min-height: 40px; padding: 0 12px; font-size: .88rem; }
+.nav-sem .rond { width: 40px; padding: 0; justify-content: center; font-size: 1.2rem; }
+.resume { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.resume > div { background: var(--surface); border: 1px solid var(--bord); border-radius: 14px; padding: 9px 10px; }
+.resume small { display: block; color: var(--texte2); font-size: .72rem; line-height: 1.2; }
+.resume b { font-size: 1.15rem; }
+.n-bon { color: var(--ok); } .n-moy { color: var(--orange); } .n-bas { color: var(--rouge); }
+.jours-bande { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 14px; }
+.jb { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 0 6px; min-width: 0;
+  background: var(--surface); border: 1px solid var(--bord); border-radius: 14px; color: var(--texte); }
+.jb .j { font-size: .7rem; text-transform: uppercase; letter-spacing: .03em; color: var(--texte2); }
+.jb .n { font-size: 1.05rem; font-weight: 700; line-height: 1.1; }
+.jb .h { font-size: .64rem; color: var(--texte2); line-height: 1; }
+.jb-jauge { width: 8px; height: 38px; border-radius: 99px; background: var(--surface2); overflow: hidden;
+  display: flex; flex-direction: column-reverse; margin: 3px 0 1px; }
+.jb-jauge i { display: block; width: 100%; }
+.jb-jauge .v { background: var(--ok); } .jb-jauge .r { background: var(--rouge); }
+.jb .nt { font-size: .66rem; font-weight: 650; min-height: 1em; }
+.jb.auj { border-color: var(--prim); }
+.jb.auj .j { color: var(--prim); font-weight: 700; }
+.jb[aria-pressed="true"] { background: var(--prim); border-color: var(--prim); color: var(--sur-prim); }
+.jb[aria-pressed="true"] .j, .jb[aria-pressed="true"] .h, .jb[aria-pressed="true"] .nt { color: var(--sur-prim); }
+.jb[aria-pressed="true"] .jb-jauge { background: rgba(255,255,255,.3); }
+.jd { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 14px 14px 6px; box-shadow: var(--ombre); }
+.jd-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.jd-tete h2 { margin: 0; font-size: 1.05rem; }
+.jd-tete .sous { font-size: .82rem; }
+.jd-note { text-align: right; flex-shrink: 0; }
+.jd-note b { font-size: 1.3rem; display: block; line-height: 1.1; }
+.jd-note small { color: var(--texte2); font-size: .72rem; }
+.jd-info { margin: 10px 0 2px; font-size: .82rem; padding: 8px 10px; border-radius: 10px; background: var(--surface2); color: var(--texte2); }
+.mo { margin-top: 14px; }
+.mo h3 { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--texte2); margin: 0 0 6px; font-weight: 650; }
+.mo ul { list-style: none; margin: 0; padding: 0; }
+.mo .ligne.st-ok, .mo .ligne.st-retard, .mo .ligne.st-afaire { background: transparent; border-color: transparent; }
+.ligne { position: relative; display: flex; align-items: center; gap: 10px; padding: 4px 0 4px 2px; }
+.ligne::before { content: ""; position: absolute; left: 17px; top: -4px; bottom: -4px; width: 2px; background: var(--bord); z-index: 0; }
+.mo li:first-child::before { top: 50%; } .mo li:last-child::before { bottom: 50%; }
+.mo li:only-child::before { display: none; }
+.ligne.st-ok::before { background: var(--ok); } .ligne.st-retard::before { background: var(--rouge); }
+.case { position: relative; z-index: 1; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--gris); background: var(--surface); display: grid; place-items: center; padding: 0; color: #fff; }
+.case .ic { width: 18px; height: 18px; stroke-width: 2.6; }
+.ligne.st-ok .case { background: var(--ok); border-color: var(--ok); }
+.ligne.st-retard .case { border-color: var(--rouge); color: var(--rouge); background: var(--rouge-fond); }
+.case:disabled { opacity: .45; cursor: default; }
+.lib2 { flex: 1; min-width: 0; text-align: left; border: 0; background: var(--surface2); border-radius: 12px; padding: 9px 11px;
+  border-left: 4px solid var(--cat); color: var(--texte); }
+.lib2 .t { display: block; font-weight: 600; font-size: .93rem; line-height: 1.25; }
+.lib2 small { display: block; color: var(--texte2); font-size: .74rem; margin-top: 2px; }
+.ligne.st-ok .lib2 { background: var(--ok-fond); }
+.ligne.st-ok .lib2 .t { text-decoration: line-through; text-decoration-color: var(--ok); }
+.ligne.st-retard .lib2 { background: var(--rouge-fond); }
+.ligne .ico-btn { flex-shrink: 0; width: 36px; height: 36px; }
+.ligne .ico-btn.plein { color: var(--prim); }
+.jd-pied { display: flex; justify-content: center; padding: 12px 0 8px; }
+/* Toutes les semaines */
+.liste-sem { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ls { width: 100%; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; text-align: left;
+  background: var(--surface); border: 1px solid var(--bord); border-radius: 14px; padding: 10px 12px; color: var(--texte); }
+.ls.cour { border-color: var(--prim); }
+.ls .t { font-weight: 600; font-size: .92rem; }
+.ls small { display: block; color: var(--texte2); font-size: .74rem; }
+.mini { display: flex; gap: 3px; align-items: flex-end; height: 30px; }
+.mini i { width: 7px; border-radius: 3px; background: var(--gris-fond); display: block; }
+.ls .nt { font-size: 1.15rem; font-weight: 700; min-width: 64px; text-align: right; }
+.moy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+
+/* Bienfaits */
+.bf-grille { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.bf-carte { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--surface); border: 1px solid var(--bord);
+  border-radius: 14px; padding: 12px 14px; color: var(--texte); }
+.bf-carte > .ic { width: 26px; height: 26px; color: var(--prim); flex-shrink: 0; }
+.bf-carte b { display: block; font-size: .98rem; }
+.bf-carte small { display: block; color: var(--texte2); font-size: .78rem; margin-top: 2px; }
+.bf-intro { margin: 0 0 14px; color: var(--texte2); font-size: .95rem; }
+.bf-liste { display: flex; flex-direction: column; gap: 12px; }
+.bf-item { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 14px 16px; }
+.bf-item h3 { font-size: .95rem; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 8px; }
+.bf-rep { flex-shrink: 0; font-size: .74rem; font-weight: 650; color: var(--prim); background: var(--prim-clair); border-radius: 99px; padding: 2px 9px; }
+.ar { font-family: "Amiri", "Scheherazade New", "Geeza Pro", "Traditional Arabic", "Noto Naskh Arabic", serif;
+  font-size: 1.55rem; line-height: 2.15; text-align: right; margin: 4px 0 10px; color: var(--texte); word-spacing: .06em; }
+.bf-fr { margin: 0 0 6px; font-size: .92rem; line-height: 1.55; }
+.bf-bien { margin: 8px 0 6px; font-size: .88rem; background: var(--ok-fond); border-radius: 10px; padding: 8px 10px; }
+.bf-src { margin: 0; font-size: .76rem; color: var(--texte2); font-style: italic; }
+.bf-source { font-size: .78rem; color: var(--texte2); text-align: center; margin-top: 16px; }
+.ligne .ico-btn.bf { color: var(--prim); }
+.sans-fab .fab { display: none; }
+@media (display-mode: standalone) { main { padding-top: calc(16px + env(safe-area-inset-top)); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Navigation principale : menu latéral (bureau) ou barre du bas (téléphone) -->
+  <nav class="nav" aria-label="Navigation principale">
+    <div class="marque"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" style="stroke:var(--accent)" stroke-width="1.2"/><path d="M11 28.5c0-10 6.5-16 17-17 0 10.5-6.5 17-17 17z" fill="currentColor"/><path d="M11 28.5L20 19.5" style="stroke:var(--accent)" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg><span class="nom-app">Ma Semaine</span></div>
+    <button type="button" data-action="page" data-page="semaine"><span class="ico" data-ico="sun" aria-hidden="true"></span><span>Semaine</span></button>
+    <button type="button" data-action="page" data-page="semaines"><span class="ico" data-ico="chart" aria-hidden="true"></span><span>Historique</span></button>
+    <button type="button" data-action="page" data-page="programme"><span class="ico" data-ico="programme" aria-hidden="true"></span><span>Programme</span></button>
+        <button type="button" data-action="page" data-page="stats"><span class="ico" data-ico="star" aria-hidden="true"></span><span>Stats</span></button>
+    <button type="button" data-action="page" data-page="bienfaits"><span class="ico" data-ico="book" aria-hidden="true"></span><span>Bienfaits</span></button>
+    <button type="button" data-action="page" data-page="reglages"><span class="ico" data-ico="settings" aria-hidden="true"></span><span>Réglages</span></button>
+  </nav>
+
+  <main id="contenu" tabindex="-1">
+    <div id="alerteStockage" class="alerte cache" role="alert"><span class="alerte-ic" data-ico="alert"></span> La sauvegarde locale n'est pas disponible dans ce navigateur : tes données seront perdues à la fermeture. Pense à exporter.</div>
+    <div id="page"></div>
+  </main>
+</div>
+
+<button type="button" class="fab" data-action="ajouter" aria-label="Ajouter une tâche"><span data-ico="plus"></span></button>
+
+<!-- Fenêtre : formulaire de tâche -->
+<dialog id="dlgTache" aria-labelledby="dlgTacheTitre">
+  <form id="formTache" novalidate>
+    <div class="dlg-corps">
+      <h2 id="dlgTacheTitre">Nouvelle tâche</h2>
+      <input type="hidden" id="fId">
+      <input type="hidden" id="fOcc">
+      <div class="champ">
+        <label for="fTitre">Titre</label>
+        <input id="fTitre" required maxlength="120" autocomplete="off" placeholder="Ex. : Lire 10 pages">
+      </div>
+      <div class="champ">
+        <label for="fCat">Catégorie</label>
+        <select id="fCat"></select>
+      </div>
+      <div class="deux">
+        <div class="champ"><label for="fDate" id="fDateLabel">Date</label><input type="date" id="fDate" required></div>
+        <div class="champ"><label for="fHeure">Heure (facultatif)</label><input type="time" id="fHeure"></div>
+      </div>
+      <div class="champ">
+        <label for="fMoment">Moment de la journée</label>
+        <select id="fMoment">
+          <option value="">Selon l'heure</option>
+          <option value="journee">Toute la journée</option>
+          <option value="matin">Après Fajr</option>
+          <option value="camionnette">Matinée · en camionnette</option>
+          <option value="pause">Pause de midi</option>
+          <option value="apresmidi">Après le travail</option>
+          <option value="soir">Soirée</option>
+          <option value="coucher">Avant de dormir</option>
+        </select>
+      </div>
+      <div class="deux">
+        <div class="champ"><label for="fDuree">Durée (minutes)</label><input type="number" id="fDuree" min="1" max="1440" inputmode="numeric" placeholder="—"></div>
+        <div class="champ">
+          <label for="fRec">Récurrence</label>
+          <select id="fRec">
+            <option value="aucune">Aucune</option>
+            <option value="quotidienne">Tous les jours</option>
+            <option value="jours">Certains jours</option>
+            <option value="hebdo">Chaque semaine</option>
+          </select>
+        </div>
+      </div>
+      <fieldset class="champ cache" id="fJoursBloc">
+        <legend>Jours</legend>
+        <div class="jours" id="fJours"></div>
+      </fieldset>
+      <div class="champ cache" id="fFinBloc">
+        <label for="fFin">Date de fin (facultatif)</label>
+        <input type="date" id="fFin">
+      </div>
+      <div class="champ">
+        <label for="fNote">Note</label>
+        <textarea id="fNote" maxlength="1000"></textarea>
+      </div>
+      <p class="erreur" id="fErreur" role="alert"></p>
+    </div>
+    <div class="dlg-pied">
+      <button type="button" class="btn" data-action="fermer-form">Annuler</button>
+      <button type="submit" class="btn prim">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Fenêtre : choix (tâche récurrente : ce jour ou toute la série) -->
+<dialog id="dlgChoix" aria-labelledby="dlgChoixTitre">
+  <div class="dlg-corps">
+    <h2 id="dlgChoixTitre"></h2>
+    <p id="dlgChoixTexte" class="sous"></p>
+  </div>
+  <div class="dlg-pied" id="dlgChoixBoutons"></div>
+</dialog>
+
+<!-- Fenêtre : saisie d'un texte (commentaire, sauvegarde à copier ou coller) -->
+<dialog id="dlgTexte" aria-labelledby="dlgTexteTitre">
+  <div class="dlg-corps">
+    <h2 id="dlgTexteTitre"></h2>
+    <p id="dlgTexteAide" class="sous"></p>
+    <div class="champ"><textarea id="dlgTexteChamp" rows="4" maxlength="200000"></textarea></div>
+  </div>
+  <div class="dlg-pied" id="dlgTexteBoutons"></div>
+</dialog>
+
+<input type="file" id="fichierImport" accept="application/json,.json" class="cache" aria-hidden="true" tabindex="-1">
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+<canvas id="confettis" aria-hidden="true"></canvas>
+
+<script>
+"use strict";
+/* =========================================================
+   1. ÉTAT : constantes, catégories et modèle de départ
+   ========================================================= */
+const CLE_STOCKAGE = "maSemaine_v1";
+const VERSION = 16;
+
+const ICONES = {
+ "x": "<path d=\"M7 7l10 10M17 7L7 17\"/>", "note": "<path d=\"M5 4h14v12H9l-4 4z\"/><path d=\"M8.5 9h7M8.5 12.5h4\"/>","sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"3\"/><path d=\"M3 9.5h18M8 2.5v3M16 2.5v3\"/>", "programme": "<rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "chart": "<path d=\"M4 20V11M10 20V5M16 20v-7M21 20H3\"/>", "medal": "<circle cx=\"12\" cy=\"15\" r=\"6\"/><path d=\"M8.5 10L6 3h4l2 4 2-4h4l-2.5 7\"/>", "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "edit": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2.5\"/><path d=\"M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"/>", "download": "<path d=\"M12 4v11M7 10l5 5 5-5M4 20h16\"/>", "upload": "<path d=\"M12 15V4M7 9l5-5 5 5M4 20h16\"/>", "refresh": "<path d=\"M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5\"/>", "flame": "<path d=\"M12 3c1 3.5 5 5.5 5 10.5A5 5 0 0 1 7 13.5c0-2 .8-3.6 2-4.8.2 1.8 1 2.8 2 3.3C10.6 9 10.8 6 12 3z\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "alert": "<path d=\"M12 8v5M12 16.5v.5\"/><path d=\"M10.3 4.2L2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z\"/>", "moon": "<path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/>", "auto": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 4a8 8 0 0 1 0 16z\" fill=\"currentColor\"/>", "leaf": "<path d=\"M5 19c0-8 5-13 14-14 0 9-5 14-13 14z\"/><path d=\"M5 19l7-7\"/>", "spark": "<path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6\"/>", "book": "<path d=\"M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z\"/><path d=\"M12 6v13.5\"/>", "star": "<path d=\"M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9 6.7 19.6l1-5.8L3.5 9.7l5.9-.9z\"/>", "trophy": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3 3 0 0 0 7 10.5M17 6h3v1.5A3 3 0 0 1 17 10.5\"/>"};
+/** Icône SVG en trait (ICONES) : remplace les emojis pour un rendu sobre et uniforme. */
+function ico(nom, cls) {
+  return `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES[nom] || ""}</svg>`;
+}
+/** Pastille de couleur d'une catégorie (remplace l'emoji) */
+function pastille(c) { return `<span class="pastille" style="background:${esc(c.couleur)}" aria-hidden="true"></span>`; }
+
+const CATEGORIES_DEFAUT = [
+  { id: "adoration",     nom: "Adoration",     couleur: "#2f7d5b", icone: "🕌" },
+  { id: "adhkar",        nom: "Adhkar",        couleur: "#5c9e7d", icone: "📿" },
+  { id: "coran",         nom: "Coran",         couleur: "#1f6f78", icone: "📖" },
+  { id: "lecture",       nom: "Lecture",       couleur: "#b07d3c", icone: "📚" },
+  { id: "apprentissage", nom: "Apprentissage", couleur: "#7a6bb0", icone: "🎓" },
+  { id: "personnel",     nom: "Personnel",     couleur: "#c2785a", icone: "🌿" },
+  { id: "travail",       nom: "Travail",       couleur: "#5b6b7a", icone: "💼" }
+];
+
+const PRIERES = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+
+/** Jeûne surérogatoire du lundi et du jeudi : confirmé le matin, après Fajr */
+function TACHE_JEUNE(dateDebut) {
+  return { id: "tpl-jeune", titre: "Je jeûne aujourd'hui", categorieId: "adoration", date: dateDebut, heure: null, moment: "matin", duree: null,
+    note: "Lundi et jeudi : coche le matin pour confirmer que tu jeûnes", recurrence: { type: "jours", jours: [1, 4] }, dateFin: null, exclusions: [] };
+}
+
+/** Modèle de départ, version 12 : organisé par MOMENTS de la journée (pas d'heure pile).
+ *  Semaine type d'un livreur (travail 8 h – 12 h / 14 h, lundi au vendredi), charge répartie :
+ *  lun : page + révision arabe (jeûne) · mar : cours d'arabe · mer : Adobe + page
+ *  jeu : révision arabe (jeûne) · ven : qiyam (nuit de jeudi), Al-Kahf + salawat
+ *  sam : cours d'arabe + page · dim : cours d'arabe + Adobe + révision des 3 pages
+ *  Pages : apprises lun, mer, sam ; récitées le lendemain (J+1) ; révisées ensemble le dimanche (J+7). */
+function modeleDepart(dateDebut) {
+  const q = { type: "quotidienne", jours: [] };
+  const j = (...jours) => ({ type: "jours", jours });
+  const t = (id, titre, categorieId, moment, duree, rec, note) => ({
+    id: "tpl-" + id, titre, categorieId, date: dateDebut, heure: null, moment, duree, note: note || "",
+    recurrence: rec || q, dateFin: null, exclusions: []
+  });
+  const REV = "Lun Juz Amma 1/2 · Mar Juz Amma 2/2 · Mer Al-Ahzab · Jeu Al-Anfal · Ven Al-Mulk · Sam Ibrahim · Dim les 3 pages.";
+  return [
+    // Après Fajr (le jeûne se confirme en premier)
+    TACHE_JEUNE(dateDebut),
+    t("qiyam-ven", "Qiyam (nuit de jeudi à vendredi)", "adoration", "matin", 30, j(5), "Dernier tiers de la nuit, avant Fajr du vendredi : coche-le le vendredi matin."),
+    t("adhkar-matin", "Adhkar du matin", "adhkar", "matin", 15),
+    t("hizb", "Hizb du jour", "coran", "matin", 30),
+    t("kahf", "Sourate Al-Kahf", "coran", "matin", 30, j(5), "Vendredi"),
+    // Matinée : en camionnette (écoute et récitation pendant la conduite)
+    t("istighfar-300", "Istighfar ×300", "adhkar", "camionnette", 20, null, "Pendant la conduite"),
+    // Révision : une sourate par jour, chaque sourate une fois par semaine (cycle de 7 jours)
+    t("rev-juz-1", "Révision : Juz Amma 1/2 (An-Naba à At-Tariq)", "coran", "camionnette", 25, j(1), REV),
+    t("rev-juz-2", "Révision : Juz Amma 2/2 (Al-A'la à An-Nas)", "coran", "camionnette", 25, j(2), REV),
+    t("rev-ahzab", "Révision : sourate Al-Ahzab", "coran", "camionnette", 30, j(3), REV),
+    t("rev-anfal", "Révision : sourate Al-Anfal", "coran", "camionnette", 30, j(4), REV),
+    t("rev-mulk", "Révision : sourate Al-Mulk", "coran", "camionnette", 10, j(5), REV + " Vendredi léger : sourate courte."),
+    t("rev-ibrahim", "Révision : sourate Ibrahim", "coran", "camionnette", 20, j(6), REV),
+    t("revision-pages", "Révision : les 3 pages de la semaine", "coran", "camionnette", 30, j(7), REV + " Pages apprises lundi, mercredi et samedi (J+7)."),
+    t("page-j1", "Réciter la page apprise hier", "apprentissage", "camionnette", 10, j(2, 4), "Révision le lendemain (J+1)"),
+    // Pause de midi
+    t("doha", "Doha (2 rak.)", "adoration", "pause", 10),
+    // Après le travail
+    t("adhkar-soir", "Adhkar du soir", "adhkar", "apresmidi", 15, null, "Entre Asr et Maghrib"),
+    t("salawat", "100 salawat sur le Prophète ﷺ", "adhkar", "apresmidi", 10, j(5), "Vendredi"),
+    t("adobe-1", "Cours Adobe : 1re séance (1 h)", "apprentissage", "apresmidi", 60, j(3), "Mercredi : journée peu chargée"),
+    t("adobe-2", "Cours Adobe : 2e séance (1 h)", "apprentissage", "apresmidi", 60, j(7), "Dimanche : jour sans travail"),
+    // Soirée
+    t("nouvelle-page", "Nouvelle page à mémoriser", "apprentissage", "soir", 30, j(1, 3, 6), "3 pages par semaine : lundi, mercredi, samedi"),
+    t("arabe-cours", "Cours d'arabe : 2 leçons", "apprentissage", "soir", 45, j(2, 6, 7), "3 séances par semaine"),
+    t("arabe-revision", "Révision de l'arabe", "apprentissage", "soir", 20, j(1, 4), "2 fois par semaine, entre les cours"),
+    // Avant de dormir
+    t("nawafil", "Nawafil : 12 rakaat et witr", "adoration", "coucher", null, null,
+      "À cocher en fin de journée, une fois tout fait : 2 avant Fajr, 4 avant Dhuhr, 2 après Dhuhr, 2 après Maghrib, 2 après Isha, puis le witr. Une prière manquée se précise avec le commentaire du jour."),
+    t("adhkar-coucher", "Adhkar du coucher", "adhkar", "coucher", 10),
+  ];
+}
+
+function etatInitial() {
+  return {
+    version: VERSION,
+    categories: CATEGORIES_DEFAUT.map(c => ({ ...c })),
+    taches: modeleDepart(aujourdhui()),
+    validations: {},
+    points: 0,
+    badges: [],
+    record: 0,
+    recordsCategories: {},
+    notesJour: {},
+    reglages: { theme: "auto" }
+  };
+}
+
+let etat = null;           // données persistées
+let calc = {};             // résultats calculés (points, séries…)
+const ui = {               // état de l'interface (non sauvegardé)
+  page: "semaine",
+  jourSel: null,
+  vueCal: "semaine",
+  dateCal: null,
+  graph: 7
+};
+
+/* =========================================================
+   2. STOCKAGE : localStorage, migration, export / import
+   ========================================================= */
+let stockageDispo = true;
+try { localStorage.setItem("__test_ms", "1"); localStorage.removeItem("__test_ms"); }
+catch (e) { stockageDispo = false; }
+
+/** Remet les données à niveau (ajoute les champs manquants, migrations futures). */
+function migrer(d) {
+  if (!d || typeof d !== "object") throw new Error("Données invalides");
+  const v = Number(d.version) || 1;
+  // Version 2 : ajout du jeûne du lundi et du jeudi au programme existant
+  if (v < 2 && Array.isArray(d.taches) && !d.taches.some(t => t && t.id === "tpl-jeune")) {
+    d.taches.push(TACHE_JEUNE(aujourdhui()));
+  }
+  // Version 3 : nouveau programme. On remplace uniquement les tâches du modèle (id « tpl- »).
+  // Version 4 : écoutes et révisions placées pendant la camionnette.
+  // Version 5 : nawafil en un bloc, istighfar ×300 en une fois.
+  // Version 6 : prières obligatoires retirées du programme, hizb en une seule tâche.
+  // Version 7 : horaires exacts (Strasbourg, calcul du 30 novembre), istighfar avec l'écoute en camionnette.
+  // Version 8 : Juz Amma réparti sur la semaine (7 parties), révision des pages séparée.
+  // Version 9 : cours d'arabe (3 séances, 2 leçons) et révision quotidienne.
+  // Version 10 : cours Adobe, 2 heures par semaine en deux séances.
+  // Version 12 : programme organisé par moments de la journée, charge équilibrée.
+  // Version 13 : nawafil et witr cochés en fin de journée.
+  if (v < 13 && Array.isArray(d.taches)) {
+    d.taches = d.taches.filter(t => t && !String(t.id).startsWith("tpl-")).concat(modeleDepart(aujourdhui()));
+  }
+  // Version 14 : le jeûne se confirme le matin (sans changer la date de début, pour garder l'historique).
+  if (v < 14 && Array.isArray(d.taches)) {
+    const tj = d.taches.find(t => t && t.id === "tpl-jeune");
+    if (tj) { const n = TACHE_JEUNE(tj.date); tj.titre = n.titre; tj.moment = n.moment; tj.note = n.note; tj.recurrence = n.recurrence; }
+  }
+  // Version 15 : rotation des révisions sur 7 jours (une sourate par jour).
+  // Les anciennes tâches sont arrêtées hier (l'historique reste juste), les nouvelles commencent aujourd'hui.
+  // Version 16 : le qiyam se coche le vendredi matin (même méthode : ancienne tâche arrêtée hier).
+  if (v < 16 && Array.isArray(d.taches)) {
+    const auj = aujourdhui(), hier = ajouterJours(auj, -1);
+    const modele = modeleDepart(auj), ids = new Set(modele.map(t => t.id));
+    const anciens = d.taches.filter(t => t && String(t.id).startsWith("tpl-"));
+    const parId = Object.fromEntries(anciens.map(t => [t.id, t]));
+    const nouveaux = modele.map(n => {
+      const a = parId[n.id];
+      return a ? { ...n, date: a.date, exclusions: a.exclusions || [], dateFin: a.dateFin || null } : n;
+    });
+    const arretes = anciens.filter(t => !ids.has(t.id) && t.date <= hier).map(t => ({ ...t, dateFin: t.dateFin && t.dateFin < hier ? t.dateFin : hier }));
+    d.taches = nouveaux.concat(arretes, d.taches.filter(t => t && !String(t.id).startsWith("tpl-")));
+  }
+  const res = {
+    version: Math.max(v, VERSION),
+    categories: Array.isArray(d.categories) && d.categories.length ? d.categories : CATEGORIES_DEFAUT.map(c => ({ ...c })),
+    taches: Array.isArray(d.taches) ? d.taches : [],
+    validations: d.validations && typeof d.validations === "object" ? d.validations : {},
+    points: Number(d.points) || 0,
+    badges: Array.isArray(d.badges) ? d.badges : [],
+    record: Number(d.record) || 0,
+    recordsCategories: d.recordsCategories && typeof d.recordsCategories === "object" ? d.recordsCategories : {},
+    notesJour: d.notesJour && typeof d.notesJour === "object" ? d.notesJour : {},
+    reglages: Object.assign({ theme: "auto" }, d.reglages || {})
+  };
+  res.categories = res.categories.map(c => ({
+    id: String(c.id || genId("c")), nom: String(c.nom || "Catégorie"), couleur: String(c.couleur || "#888888"), icone: String(c.icone || "•")
+  }));
+  res.taches = res.taches.filter(t => t && t.titre && /^\d{4}-\d{2}-\d{2}$/.test(t.date)).map(t => ({
+    id: String(t.id || genId("t")),
+    titre: String(t.titre),
+    categorieId: String(t.categorieId || "personnel"),
+    date: t.date,
+    heure: t.heure || null,
+    moment: t.moment || null,
+    duree: t.duree ? Number(t.duree) : null,
+    note: t.note || "",
+    recurrence: {
+      type: ["aucune", "quotidienne", "jours", "hebdo"].includes(t.recurrence && t.recurrence.type) ? t.recurrence.type : "aucune",
+      jours: (t.recurrence && Array.isArray(t.recurrence.jours)) ? t.recurrence.jours.map(Number) : []
+    },
+    dateFin: t.dateFin || null,
+    exclusions: Array.isArray(t.exclusions) ? t.exclusions : []
+  }));
+  return res;
+}
+
+function charger() {
+  if (!stockageDispo) return null;
+  try {
+    const brut = localStorage.getItem(CLE_STOCKAGE);
+    return brut ? migrer(JSON.parse(brut)) : null;
+  } catch (e) { console.error(e); return null; }
+}
+
+function sauver() {
+  if (!stockageDispo) return;
+  try { localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat)); }
+  catch (e) { toast("Impossible d'enregistrer (stockage plein ?)."); }
+}
+
+const dansCadre = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+function exporter() {
+  if (dansCadre) {
+    demanderTexte("Sauvegarde", "Copie ce texte et garde-le (Notes, Fichiers, e-mail). Pour le récupérer : Réglages, Coller une sauvegarde.",
+      JSON.stringify(etat), [{ v: "copier", l: "Copier", prim: true, copier: true }], true);
+    return;
+  }
+  const blob = new Blob([JSON.stringify(etat, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ma-semaine-" + aujourdhui() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("Sauvegarde exportée.");
+}
+
+async function importerTexte(texte) {
+    let donnees;
+    try {
+      donnees = JSON.parse(texte);
+      if (!Array.isArray(donnees.taches) || !Array.isArray(donnees.categories)) throw new Error("format");
+      donnees = migrer(donnees);
+    } catch (e) { toast("Fichier invalide : ce n'est pas une sauvegarde Ma Semaine."); return; }
+    const ok = await confirmer("Importer la sauvegarde", "Cela REMPLACE toutes tes données actuelles par celles de la sauvegarde (" +
+      donnees.taches.length + " tâches, " + Object.keys(donnees.validations).length + " validations).", "Importer", true);
+    if (!ok) return;
+    etat = donnees;
+    appliquerTheme(); recalculer(false); sauver(); rendre();
+    toast("Données importées.");
+}
+function importerFichier(fichier) {
+  const lecteur = new FileReader();
+  lecteur.onload = () => importerTexte(lecteur.result);
+  lecteur.readAsText(fichier);
+}
+async function collerSauvegarde() {
+  const r = await demanderTexte("Coller une sauvegarde", "Colle ici le texte copié avec « Exporter ».", "", [{ v: "ok", l: "Importer", prim: true }]);
+  if (r && r.texte.trim()) importerTexte(r.texte.trim());
+}
+
+async function toutEffacer() {
+  if (!await confirmer("Tout effacer", "Effacer TOUTES tes données (tâches, validations, points, badges) ?", "Continuer", true)) return;
+  if (!await confirmer("Dernière confirmation", "Cette action est définitive. Tout effacer ?", "Tout effacer", true)) return;
+  try { localStorage.removeItem(CLE_STOCKAGE); } catch (e) {}
+  etat = etatInitial();
+  appliquerTheme(); recalculer(false); sauver(); rendre();
+  toast("Tout a été effacé. L'application repart avec le modèle de départ.");
+}
+
+/* =========================================================
+   3. CALENDRIER : dates, hégirien, jours fériés
+   ========================================================= */
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parseYmd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d, 12); };
+const aujourdhui = () => ymd(new Date());
+function ajouterJours(s, n) { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+/** Jour ISO : 1 = lundi … 7 = dimanche */
+function jourIso(s) { const j = parseYmd(s).getDay(); return j === 0 ? 7 : j; }
+const lundiDe = s => ajouterJours(s, 1 - jourIso(s));
+const majuscule = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+const fmtLong = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtMois = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+const fmtCourt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+const fmtJourSem = new Intl.DateTimeFormat("fr-FR", { weekday: "long" });
+const fmtJourSemCourt = new Intl.DateTimeFormat("fr-FR", { weekday: "short" });
+const JOURS_COURTS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+/** Formateurs hégiriens (Umm al-Qura, repli sur « islamic » si non pris en charge) */
+let fmtHijri = null, fmtHijriJour = null, fmtHijriMois = null;
+for (const cal of ["islamic-umalqura", "islamic"]) {
+  try {
+    const f = new Intl.DateTimeFormat("fr-FR-u-ca-" + cal, { day: "numeric", month: "long", year: "numeric" });
+    if (f.resolvedOptions().calendar.indexOf("islamic") === 0) {
+      fmtHijri = f;
+      fmtHijriJour = new Intl.DateTimeFormat("fr-FR-u-ca-" + cal, { day: "numeric" });
+      fmtHijriMois = new Intl.DateTimeFormat("fr-FR-u-ca-" + cal, { month: "long", year: "numeric" });
+      break;
+    }
+  } catch (e) {}
+}
+const hijri = s => fmtHijri ? fmtHijri.format(parseYmd(s)) : "";
+const hijriJour = s => fmtHijriJour ? fmtHijriJour.format(parseYmd(s)) : "";
+const hijriMois = s => fmtHijriMois ? fmtHijriMois.format(parseYmd(s)) : "";
+
+/** Date de Pâques (algorithme de Meeus / Jones / Butcher) */
+function paques(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mois = Math.floor((h + l - 7 * m + 114) / 31), jour = ((h + l - 7 * m + 114) % 31) + 1;
+  return ymd(new Date(y, mois - 1, jour, 12));
+}
+const cacheFeries = {};
+function feriesAnnee(y) {
+  if (cacheFeries[y]) return cacheFeries[y];
+  const p = paques(y), f = {};
+  f[y + "-01-01"] = "Jour de l'An";
+  f[p] = "Pâques";
+  f[ajouterJours(p, 1)] = "Lundi de Pâques";
+  f[y + "-05-01"] = "Fête du Travail";
+  f[y + "-05-08"] = "Victoire 1945";
+  f[ajouterJours(p, 39)] = "Ascension";
+  f[ajouterJours(p, 49)] = "Pentecôte";
+  f[ajouterJours(p, 50)] = "Lundi de Pentecôte";
+  f[y + "-07-14"] = "Fête nationale";
+  f[y + "-08-15"] = "Assomption";
+  f[y + "-11-01"] = "Toussaint";
+  f[y + "-11-11"] = "Armistice 1918";
+  f[y + "-12-25"] = "Noël";
+  return (cacheFeries[y] = f);
+}
+const ferie = s => feriesAnnee(Number(s.slice(0, 4)))[s] || null;
+
+/* =========================================================
+   4. TÂCHES : occurrences, récurrence, validations
+   ========================================================= */
+const genId = p => (p || "t") + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const cleVal = (id, s) => id + "|" + s;
+const estValide = (id, s) => !!etat.validations[cleVal(id, s)];
+const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+function categorie(id) {
+  return etat.categories.find(c => c.id === id) || { id, nom: "Sans catégorie", couleur: "#8d8f86", icone: "•" };
+}
+/** Retrouve une catégorie par son id ou son nom (pour les badges). */
+function idCategorie(nom) {
+  const c = etat.categories.find(c => c.id === nom) || etat.categories.find(c => norm(c.nom) === nom);
+  return c ? c.id : null;
+}
+
+/** La tâche a-t-elle une occurrence à la date s ? */
+function aOccurrence(t, s) {
+  if (t.exclusions && t.exclusions.includes(s)) return false;
+  const r = t.recurrence || { type: "aucune" };
+  if (r.type === "aucune") return t.date === s;
+  if (s < t.date) return false;
+  if (t.dateFin && s > t.dateFin) return false;
+  if (r.type === "quotidienne") return true;
+  if (r.type === "jours") return (r.jours || []).includes(jourIso(s));
+  if (r.type === "hebdo") return jourIso(s) === jourIso(t.date);
+  return false;
+}
+/** Moments de la journée, dans l'ordre. Une tâche sans moment est placée selon son heure. */
+const MOMENTS = [
+  { id: "journee", nom: "Toute la journée" },
+  { id: "matin", nom: "Après Fajr" },
+  { id: "camionnette", nom: "Matinée · en camionnette" },
+  { id: "pause", nom: "Pause de midi" },
+  { id: "apresmidi", nom: "Après le travail" },
+  { id: "soir", nom: "Soirée" },
+  { id: "coucher", nom: "Avant de dormir" }
+];
+function momentDe(t) {
+  if (t.moment && MOMENTS.some(m => m.id === t.moment)) return t.moment;
+  if (!t.heure) return "journee";
+  const h = Number(t.heure.slice(0, 2));
+  return h < 8 ? "matin" : h < 12 ? "camionnette" : h < 14 ? "pause" : h < 17 ? "apresmidi" : h < 21 ? "soir" : "coucher";
+}
+const nomMoment = id => (MOMENTS.find(m => m.id === id) || MOMENTS[0]).nom;
+/** Le travail est du lundi au vendredi : le week-end, pas de camionnette */
+const MOMENTS_WEEKEND = { camionnette: "Matinée", pause: "Midi", apresmidi: "Après-midi" };
+const nomMomentJour = (id, s) => jourIso(s) >= 6 && MOMENTS_WEEKEND[id] ? MOMENTS_WEEKEND[id] : nomMoment(id);
+const rangMoment = t => MOMENTS.findIndex(m => m.id === momentDe(t));
+/** Tri : moment de la journée, puis heure ; à égalité l'ordre du programme est conservé */
+function triHeure(a, b) {
+  const ra = rangMoment(a), rb = rangMoment(b);
+  if (ra !== rb) return ra - rb;
+  const ha = a.heure || "", hb = b.heure || "";
+  return ha < hb ? -1 : ha > hb ? 1 : 0;
+}
+/** Occurrences d'un jour (filtrées éventuellement par catégorie), triées par heure */
+function tachesDu(s, catId) {
+  return etat.taches.filter(t => (!catId || t.categorieId === catId) && aOccurrence(t, s)).sort(triHeure);
+}
+function bilanJour(s, catId) {
+  const l = tachesDu(s, catId);
+  const faits = l.filter(t => estValide(t.id, s)).length;
+  return { total: l.length, faits, taux: l.length ? Math.round(faits * 100 / l.length) : null };
+}
+function bilanPeriode(debut, nbJours, catId, jusqua) {
+  let total = 0, faits = 0;
+  for (let i = 0; i < nbJours; i++) {
+    const s = ajouterJours(debut, i);
+    if (jusqua && s > jusqua) break;
+    const b = bilanJour(s, catId); total += b.total; faits += b.faits;
+  }
+  return { total, faits, taux: total ? Math.round(faits * 100 / total) : null };
+}
+/** Statut d'une occurrence : ok (validée), retard (passée non validée), afaire */
+function statut(t, s) {
+  if (estValide(t.id, s)) return "ok";
+  const auj = aujourdhui();
+  if (s < auj) return "retard";
+  // Aujourd'hui : une étape sautée (une étape plus loin dans la journée est déjà cochée) passe en rouge
+  if (s === auj && momentDe(t) !== "journee") {
+    const l = tachesDu(s), i = l.findIndex(x => x.id === t.id);
+    if (l.slice(i + 1).some(x => estValide(x.id, s))) return "retard";
+  }
+  return "afaire";
+}
+/** Note sur 20 d'un bilan (jour ou semaine) */
+const note20 = b => b.total ? Math.round(b.faits * 200 / b.total) / 10 : null;
+const fmtNote = n => n == null ? "–" : String(n).replace(".", ",") + "/20";
+/** Couleur d'une journée dans la vue mois */
+function couleurJour(s) {
+  if (s > aujourdhui()) return "futur";
+  const b = bilanJour(s);
+  if (!b.total) return "sans";
+  if (b.taux === 0 && s === aujourdhui()) return "sans"; // journée en cours : pas encore rouge
+  return b.taux === 100 ? "vert" : b.taux > 0 ? "orange" : "rouge";
+}
+
+function basculer(id, s) {
+  const avantJour = bilanJour(s).taux;
+  const avantSem = semaineParfaite(lundiDe(s));
+  const k = cleVal(id, s);
+  if (etat.validations[k]) delete etat.validations[k]; else etat.validations[k] = true;
+  recalculer(true); sauver(); rendre();
+  const apres = bilanJour(s).taux;
+  if (apres === 100 && avantJour !== 100) {
+    confettis();
+    toast("Journée complète, machaa Allah ! +50 points");
+  }
+  if (!avantSem && semaineParfaite(lundiDe(s))) toast("Semaine parfaite ! +200 points");
+}
+
+function supprimerValidationsDe(id) {
+  Object.keys(etat.validations).forEach(k => { if (k.slice(0, k.lastIndexOf("|")) === id) delete etat.validations[k]; });
+}
+
+async function supprimer(id, occ) {
+  const t = etat.taches.find(x => x.id === id); if (!t) return;
+  if (t.recurrence.type === "aucune") {
+    if (!await confirmer("Supprimer", "Supprimer « " + t.titre + " » ?", "Supprimer", true)) return;
+    etat.taches = etat.taches.filter(x => x.id !== id); supprimerValidationsDe(id);
+  } else {
+    const choix = await demanderChoix("Supprimer une tâche récurrente",
+      "« " + t.titre + " » se répète. Que veux-tu supprimer ?",
+      [{ v: "jour", l: "Ce jour uniquement" }, { v: "tout", l: "Toute la série", danger: true }]);
+    if (!choix) return;
+    if (choix === "jour") { t.exclusions.push(occ); delete etat.validations[cleVal(id, occ)]; }
+    else { etat.taches = etat.taches.filter(x => x.id !== id); supprimerValidationsDe(id); }
+  }
+  recalculer(false); sauver(); rendre(); toast("Supprimé.");
+}
+
+/* ---------- Formulaire de tâche ---------- */
+const $ = id => document.getElementById(id);
+function remplirSelectCategories(sel) {
+  $("fCat").innerHTML = etat.categories.map(c => `<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join("");
+  if (sel) $("fCat").value = sel;
+}
+function majChampsRecurrence() {
+  const r = $("fRec").value;
+  $("fJoursBloc").classList.toggle("cache", r !== "jours");
+  $("fFinBloc").classList.toggle("cache", r === "aucune");
+  $("fDateLabel").textContent = r === "aucune" ? "Date" : "Date de début";
+}
+/** Ouvre le formulaire. mode : "nouveau" | "modifier" | "copie" */
+function ouvrirFormulaire(mode, tache, occ) {
+  $("fErreur").textContent = "";
+  $("dlgTacheTitre").textContent = mode === "modifier" ? "Modifier la tâche" : mode === "copie" ? "Dupliquer la tâche" : "Nouvelle tâche";
+  const t = tache || { titre: "", categorieId: etat.categories[0].id, date: occ || aujourdhui(), heure: null, duree: null, note: "", recurrence: { type: "aucune", jours: [] }, dateFin: null };
+  $("fId").value = mode === "modifier" ? t.id : "";
+  $("fOcc").value = occ || "";
+  $("fTitre").value = t.titre + (mode === "copie" ? " (copie)" : "");
+  remplirSelectCategories(t.categorieId);
+  $("fDate").value = mode === "copie" && t.recurrence.type === "aucune" ? (occ || t.date) : t.date;
+  $("fHeure").value = t.heure || "";
+  $("fMoment").value = t.moment || "";
+  $("fDuree").value = t.duree || "";
+  $("fNote").value = t.note || "";
+  $("fRec").value = t.recurrence.type;
+  $("fFin").value = t.dateFin || "";
+  const jours = t.recurrence.jours && t.recurrence.jours.length ? t.recurrence.jours : [jourIso($("fDate").value || aujourdhui())];
+  $("fJours").innerHTML = JOURS_COURTS.map((j, i) =>
+    `<label><input type="checkbox" value="${i + 1}" ${jours.includes(i + 1) ? "checked" : ""}><span>${j}</span></label>`).join("");
+  majChampsRecurrence();
+  ouvrirDialog($("dlgTache"));
+  setTimeout(() => $("fTitre").focus(), 50);
+}
+function lireFormulaire() {
+  const rec = $("fRec").value;
+  return {
+    titre: $("fTitre").value.trim(),
+    categorieId: $("fCat").value,
+    date: $("fDate").value,
+    heure: $("fHeure").value || null,
+    moment: $("fMoment").value || null,
+    duree: $("fDuree").value ? Math.max(1, parseInt($("fDuree").value, 10)) : null,
+    note: $("fNote").value.trim(),
+    recurrence: { type: rec, jours: rec === "jours" ? [...$("fJours").querySelectorAll("input:checked")].map(i => Number(i.value)) : [] },
+    dateFin: rec !== "aucune" && $("fFin").value ? $("fFin").value : null
+  };
+}
+async function enregistrerFormulaire(e) {
+  e.preventDefault();
+  const f = lireFormulaire();
+  const err = m => { $("fErreur").textContent = m; };
+  if (!f.titre) return err("Indique un titre.");
+  if (!f.date) return err("Indique une date.");
+  if (f.recurrence.type === "jours" && !f.recurrence.jours.length) return err("Choisis au moins un jour.");
+  if (f.dateFin && f.dateFin < f.date) return err("La date de fin doit être après la date de début.");
+
+  const id = $("fId").value, occ = $("fOcc").value;
+  if (!id) {
+    etat.taches.push({ id: genId("t"), ...f, exclusions: [] });
+    toast("Tâche ajoutée.");
+  } else {
+    const t = etat.taches.find(x => x.id === id); if (!t) return fermerDialog($("dlgTache"));
+    let choix = "tout";
+    if (t.recurrence.type !== "aucune" && occ) {
+      choix = await demanderChoix("Modifier une tâche récurrente",
+        "« " + t.titre + " » se répète. Appliquer la modification à :",
+        [{ v: "jour", l: "Ce jour uniquement" }, { v: "tout", l: "Toute la série", prim: true }]);
+      if (!choix) return;
+    }
+    if (choix === "jour") {
+      // On retire ce jour de la série et on crée une tâche ponctuelle à la place
+      const nouvelleDate = f.date !== t.date ? f.date : occ;
+      const nouvelle = { id: genId("t"), ...f, date: nouvelleDate, recurrence: { type: "aucune", jours: [] }, dateFin: null, exclusions: [] };
+      t.exclusions.push(occ);
+      if (etat.validations[cleVal(t.id, occ)]) {
+        delete etat.validations[cleVal(t.id, occ)];
+        etat.validations[cleVal(nouvelle.id, nouvelleDate)] = true;
+      }
+      etat.taches.push(nouvelle);
+    } else {
+      Object.assign(t, f);
+    }
+    toast("Tâche modifiée.");
+  }
+  fermerDialog($("dlgTache"));
+  recalculer(true); sauver(); rendre();
+}
+
+/* ---------- Fenêtres ---------- */
+function ouvrirDialog(d) { if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", ""); }
+function fermerDialog(d) { if (d.close) d.close(); else d.removeAttribute("open"); }
+/** Petite fenêtre de choix qui renvoie une promesse (valeur choisie ou null) */
+function demanderChoix(titre, texte, options) {
+  return new Promise(resolve => {
+    const d = $("dlgChoix");
+    $("dlgChoixTitre").textContent = titre;
+    $("dlgChoixTexte").textContent = texte;
+    const zone = $("dlgChoixBoutons");
+    zone.innerHTML = "";
+    const fin = v => { d.removeEventListener("close", surFermeture); fermerDialog(d); resolve(v); };
+    const surFermeture = () => resolve(null);
+    [{ v: null, l: "Annuler" }, ...options].forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn" + (o.prim ? " prim" : "") + (o.danger ? " danger" : "");
+      b.textContent = o.l; b.dataset.choix = o.v || "";
+      b.addEventListener("click", () => fin(o.v));
+      zone.appendChild(b);
+    });
+    d.addEventListener("close", surFermeture, { once: true });
+    ouvrirDialog(d);
+    zone.lastChild.focus();
+  });
+}
+
+/** Confirmation dans la page (les fenêtres du navigateur ne s'affichent pas partout) */
+async function confirmer(titre, texte, lib, danger) {
+  return (await demanderChoix(titre, texte, [{ v: "ok", l: lib || "Confirmer", prim: !danger, danger: !!danger }])) === "ok";
+}
+/** Saisie d'un texte dans la page. boutons : [{v, l, prim}] ; renvoie {v, texte} ou null */
+function demanderTexte(titre, aide, valeur, boutons, lectureSeule) {
+  return new Promise(resolve => {
+    const d = $("dlgTexte"), champ = $("dlgTexteChamp"), zone = $("dlgTexteBoutons");
+    $("dlgTexteTitre").textContent = titre; $("dlgTexteAide").textContent = aide || "";
+    champ.value = valeur || ""; champ.readOnly = !!lectureSeule; champ.rows = lectureSeule || (valeur || "").length > 300 ? 8 : 4;
+    zone.innerHTML = "";
+    let fini = false;
+    const fin = v => { if (fini) return; fini = true; fermerDialog(d); resolve(v); };
+    [{ v: null, l: lectureSeule ? "Fermer" : "Annuler" }, ...boutons].forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn" + (o.prim ? " prim" : "");
+      b.textContent = o.l;
+      b.addEventListener("click", () => {
+        if (o.copier) {
+          const ok = () => toast("Copié. Colle-le dans Notes ou Fichiers pour le garder.");
+          try { navigator.clipboard.writeText(champ.value).then(ok, () => { champ.select(); toast("Sélectionné : appuie sur Copier."); }); }
+          catch (e) { champ.select(); }
+          return;
+        }
+        fin(o.v === null ? null : { v: o.v, texte: champ.value });
+      });
+      zone.appendChild(b);
+    });
+    d.addEventListener("close", () => fin(null), { once: true });
+    ouvrirDialog(d);
+    if (!lectureSeule) champ.focus();
+  });
+}
+
+/* =========================================================
+   5. STATS : séries, points, niveaux
+   ========================================================= */
+function premiereDate() {
+  return etat.taches.reduce((m, t) => (!m || t.date < m ? t.date : m), null);
+}
+/**
+ * Série de jours consécutifs réussis, en remontant depuis aujourd'hui.
+ * test(s) renvoie true (réussi), false (raté) ou null (rien de prévu : ignoré).
+ * Aujourd'hui compte s'il est réussi, sans casser la série sinon.
+ */
+function serie(test) {
+  const debut = premiereDate(); if (!debut) return 0;
+  let n = 0, s = aujourdhui();
+  if (test(s) === true) n++;
+  s = ajouterJours(s, -1);
+  while (s >= debut) {
+    const r = test(s);
+    if (r === true) n++; else if (r === false) break;
+    s = ajouterJours(s, -1);
+  }
+  return n;
+}
+const testJour = catId => s => { const b = bilanJour(s, catId); return b.total ? b.taux === 100 : null; };
+function testPrieres(s) {
+  const l = tachesDu(s).filter(t => PRIERES.includes(norm(t.titre)));
+  if (!l.length) return null;
+  const faites = new Set(l.filter(t => estValide(t.id, s)).map(t => norm(t.titre)));
+  return faites.size >= 5;
+}
+/** Semaine parfaite : les 7 jours ont des tâches et tout est validé */
+function semaineParfaite(lundi) {
+  for (let i = 0; i < 7; i++) {
+    const b = bilanJour(ajouterJours(lundi, i));
+    if (!b.total || b.taux !== 100) return false;
+  }
+  return true;
+}
+/** Recalcule les points à partir des validations (+10 / tâche, +50 / jour parfait, +200 / semaine parfaite) */
+function calculerPoints() {
+  const dates = new Set(Object.keys(etat.validations).map(k => k.slice(k.lastIndexOf("|") + 1)));
+  let pts = 0, totalValides = 0, joursParfaits = 0, semParf = 0;
+  const semaines = new Set();
+  dates.forEach(s => {
+    const b = bilanJour(s);
+    pts += 10 * b.faits; totalValides += b.faits;
+    if (b.total && b.taux === 100) { pts += 50; joursParfaits++; }
+    semaines.add(lundiDe(s));
+  });
+  semaines.forEach(l => { if (semaineParfaite(l)) { pts += 200; semParf++; } });
+  return { pts, totalValides, joursParfaits, semParf };
+}
+const NIVEAUX = ["Graine", "Pousse", "Racine", "Tige", "Feuille", "Branche", "Arbre", "Verger", "Jardin", "Oasis"];
+const seuilNiveau = n => 150 * (n - 1) * n;
+function niveau(p) {
+  let n = 1; while (p >= seuilNiveau(n + 1)) n++;
+  return { n, nom: NIVEAUX[n - 1] || "Niveau " + n, min: seuilNiveau(n), max: seuilNiveau(n + 1) };
+}
+
+/* =========================================================
+   6. MOTIVATION : badges, citations, confettis, bilan
+   ========================================================= */
+const BADGES = [
+  { id: "premiere", icone: "leaf", nom: "Premier pas", desc: "Valider ta première tâche", val: c => c.totalValides, but: 1 },
+  { id: "adhkar7", icone: "spark", nom: "Cœur qui se souvient", desc: "7 jours d'adhkar d'affilée", val: c => c.serieAdhkar, but: 7 },
+  { id: "coran30", icone: "book", nom: "Compagnon du Coran", desc: "30 jours de Coran d'affilée", val: c => c.serieCoran, but: 30 },
+  { id: "prieres7", icone: "star", nom: "Pilier solide", desc: "Les 5 prières, 7 jours de suite", val: c => c.seriePrieres, but: 7 },
+  { id: "semaine", icone: "trophy", nom: "Semaine parfaite", desc: "Une semaine entièrement validée", val: c => c.semParf, but: 1 },
+  { id: "cent", icone: "medal", nom: "Centenaire", desc: "100 tâches validées", val: c => c.totalValides, but: 100 }
+];
+
+/** Recalcule tout (points, séries, records, badges). notifier : affiche les nouveaux badges */
+function recalculer(notifier) {
+  const p = calculerPoints();
+  const series = {};
+  etat.categories.forEach(c => {
+    series[c.id] = serie(testJour(c.id));
+    etat.recordsCategories[c.id] = Math.max(etat.recordsCategories[c.id] || 0, series[c.id]);
+  });
+  const sg = serie(testJour(null));
+  const idAdhkar = idCategorie("adhkar"), idCoran = idCategorie("coran");
+  calc = {
+    ...p, serie: sg, series,
+    seriePrieres: serie(testPrieres),
+    serieAdhkar: idAdhkar ? series[idAdhkar] : 0,
+    serieCoran: idCoran ? series[idCoran] : 0
+  };
+  etat.points = p.pts;
+  etat.record = Math.max(etat.record || 0, sg);
+  BADGES.forEach(b => {
+    if (!etat.badges.includes(b.id) && b.val(calc) >= b.but) {
+      etat.badges.push(b.id);
+      if (notifier) toast("Badge débloqué : " + b.nom + " !", "badge-t");
+    }
+  });
+}
+
+const CITATIONS = [
+  ["Les actes ne valent que par les intentions.", "Hadith, al-Bukhari et Muslim"],
+  ["L'acte le plus aimé d'Allah est le plus régulier, même s'il est peu.", "Hadith, al-Bukhari et Muslim"],
+  ["Certes, avec la difficulté vient la facilité.", "Coran, sourate 94, verset 6"],
+  ["Souvenez-vous de Moi, Je Me souviendrai de vous.", "Coran, sourate 2, verset 152"],
+  ["N'est-ce point par l'évocation d'Allah que se tranquillisent les cœurs ?", "Coran, sourate 13, verset 28"],
+  ["Allah n'impose à aucune âme une charge supérieure à sa capacité.", "Coran, sourate 2, verset 286"],
+  ["Lis, au nom de ton Seigneur qui a créé.", "Coran, sourate 96, verset 1"],
+  ["Et dis : « Ô mon Seigneur, accrois mes connaissances. »", "Coran, sourate 20, verset 114"],
+  ["Celui qui emprunte un chemin pour y chercher une science, Allah lui facilite un chemin vers le Paradis.", "Hadith, Muslim"],
+  ["Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne.", "Hadith, al-Bukhari"],
+  ["Deux bienfaits dont beaucoup de gens sont lésés : la santé et le temps libre.", "Hadith, al-Bukhari"],
+  ["Profite de cinq choses avant cinq autres : ta jeunesse avant ta vieillesse, ta santé avant ta maladie, ta richesse avant ta pauvreté, ton temps libre avant tes occupations, et ta vie avant ta mort.", "Hadith, al-Hakim"],
+  ["Le fort n'est pas celui qui terrasse les autres, mais celui qui se maîtrise lors de la colère.", "Hadith, al-Bukhari et Muslim"],
+  ["Facilitez et ne rendez pas les choses difficiles, annoncez la bonne nouvelle et ne faites pas fuir.", "Hadith, al-Bukhari"],
+  ["Par le Temps ! L'homme est certes en perdition, sauf ceux qui croient, accomplissent les bonnes œuvres, s'enjoignent la vérité et l'endurance.", "Coran, sourate 103"],
+  ["Cherchez secours dans l'endurance et la prière.", "Coran, sourate 2, verset 45"],
+  ["Allah est avec ceux qui sont endurants.", "Coran, sourate 2, verset 153"],
+  ["Ne désespérez pas de la miséricorde d'Allah.", "Coran, sourate 39, verset 53"],
+  ["Quiconque place sa confiance en Allah, Il lui suffit.", "Coran, sourate 65, verset 3"],
+  ["Ton sourire à ton frère est une aumône.", "Hadith, at-Tirmidhi"],
+  ["Que celui qui croit en Allah et au Jour dernier dise du bien ou se taise.", "Hadith, al-Bukhari et Muslim"],
+  ["Aucun de vous n'est vraiment croyant tant qu'il n'aime pas pour son frère ce qu'il aime pour lui-même.", "Hadith, al-Bukhari et Muslim"],
+  ["La purification est la moitié de la foi.", "Hadith, Muslim"],
+  ["Allah aime que, lorsque l'un de vous accomplit un travail, il le fasse avec excellence.", "Hadith, al-Bayhaqi"],
+  ["Crains Allah où que tu sois, fais suivre la mauvaise action d'une bonne qui l'effacera, et comporte-toi bien avec les gens.", "Hadith, at-Tirmidhi"],
+  ["Le croyant fort est meilleur et plus aimé d'Allah que le croyant faible. Recherche ce qui t'est utile, demande l'aide d'Allah et ne faiblis pas.", "Hadith, Muslim"],
+  ["Celui qui lit une lettre du Livre d'Allah obtient une bonne action, et la bonne action est multipliée par dix.", "Hadith, at-Tirmidhi"],
+  ["Celui qui lit la sourate al-Kahf le vendredi, une lumière l'éclairera d'un vendredi à l'autre.", "Hadith, al-Hakim et al-Bayhaqi"],
+  ["Deux paroles légères sur la langue, lourdes dans la balance, aimées du Tout Miséricordieux : SubhanAllahi wa bihamdihi, SubhanAllahi l-'Azim.", "Hadith, al-Bukhari et Muslim"],
+  ["Ô vous qui avez cru ! Évoquez Allah d'une façon abondante.", "Coran, sourate 33, verset 41"],
+  ["Et ceux qui font des efforts pour Notre cause, Nous les guiderons certes sur Nos sentiers.", "Coran, sourate 29, verset 69"],
+  ["Un long voyage commence par un seul pas.", "Proverbe"],
+  ["Ce que tu fais chaque jour compte plus que ce que tu fais de temps en temps.", "Sagesse populaire"],
+  ["La science sans action est comme un arbre sans fruits.", "Proverbe arabe"],
+  ["Mieux vaut un peu, chaque jour, que beaucoup, une seule fois.", "Sagesse populaire"]
+];
+function citationDuJour() {
+  const j = Math.floor(parseYmd(aujourdhui()).getTime() / 86400000);
+  return CITATIONS[((j % CITATIONS.length) + CITATIONS.length) % CITATIONS.length];
+}
+
+/** Confettis simples sur un canvas (désactivés si l'utilisateur préfère moins d'animations) */
+function confettis() {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("confettis"), ctx = cv.getContext("2d");
+  const W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const couleurs = ["#1f4d3a", "#a8854a", "#d8c29a", "#7fa892", "#e7dcc4"];
+  const parts = Array.from({ length: 110 }, () => ({
+    x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4,
+    t: Math.random() * 6 + 4, r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3, c: couleurs[Math.floor(Math.random() * couleurs.length)]
+  }));
+  const debut = performance.now();
+  (function anim(now) {
+    ctx.clearRect(0, 0, W, H);
+    parts.forEach(p => {
+      p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.t / 2, -p.t / 4, p.t, p.t / 2); ctx.restore();
+    });
+    if (now - debut < 2200) requestAnimationFrame(anim); else ctx.clearRect(0, 0, W, H);
+  })(debut);
+}
+
+/** Bilan de la semaine en cours (jusqu'à aujourd'hui) */
+function bilanSemaine() {
+  const lundi = lundiDe(aujourdhui()), auj = aujourdhui();
+  const parCat = {}, manques = [];
+  let total = 0, faits = 0;
+  for (let i = 0; i < 7; i++) {
+    const s = ajouterJours(lundi, i); if (s > auj) break;
+    tachesDu(s).forEach(t => {
+      const c = parCat[t.categorieId] || (parCat[t.categorieId] = { total: 0, faits: 0 });
+      c.total++; total++;
+      if (estValide(t.id, s)) { c.faits++; faits++; } else manques.push({ t, s });
+    });
+  }
+  let meilleure = null;
+  Object.entries(parCat).forEach(([id, v]) => {
+    const taux = v.faits / v.total;
+    if (v.faits && (!meilleure || taux > meilleure.taux || (taux === meilleure.taux && v.faits > meilleure.faits))) meilleure = { id, taux, faits: v.faits };
+  });
+  const taux = total ? Math.round(faits * 100 / total) : 0;
+  const message = !total ? "Ajoute quelques tâches pour commencer ta semaine."
+    : taux >= 90 ? "Machaa Allah, semaine exemplaire ! Continue sur cette lancée."
+    : taux >= 70 ? "Très belle semaine, tu es sur la bonne voie. Encore un petit effort !"
+    : taux >= 40 ? "De vrais efforts cette semaine. Vise un peu plus de régularité, même sur de petites choses."
+    : "Chaque jour est une nouvelle chance. Commence petit, mais reste constant : c'est la régularité qu'Allah aime.";
+  return { total, faits, taux, parCat, manques, meilleure, message };
+}
+
+/* =========================================================
+   7. RENDU : pages et composants
+   ========================================================= */
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const barre = (pct, ok) => `<div class="barre${ok ? " ok" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`;
+const LIB_REC = { quotidienne: "tous les jours", hebdo: "chaque semaine" };
+function libRecurrence(r) {
+  if (r.type === "jours") return r.jours.slice().sort().map(j => JOURS_COURTS[j - 1]).join(", ");
+  return LIB_REC[r.type] || "";
+}
+
+/** Une tâche (liste détaillée) */
+function htmlTache(t, s) {
+  const c = categorie(t.categorieId), st = statut(t, s), ok = st === "ok";
+  const meta = [pastille(c) + esc(c.nom)];
+  if (t.duree) meta.push(t.duree + " min");
+  if (t.recurrence.type !== "aucune") meta.push(ico("refresh", "ic-inline") + " " + esc(libRecurrence(t.recurrence)));
+  if (st === "retard") meta.push("non validée");
+  const noteJour = etat.notesJour[cleVal(t.id, s)];
+  if (noteJour) meta.push(ico("note", "ic-inline") + " " + esc(noteJour));
+  return `<li class="tache st-${st}" style="--cat:${esc(c.couleur)}">
+    <button type="button" class="valider" data-action="basculer" data-id="${esc(t.id)}" data-date="${s}" aria-pressed="${ok}"
+      aria-label="${ok ? "Annuler la validation de" : "Valider"} ${esc(t.titre)}">${ok ? "Validé " + ico("check", "ic-inline") : "Valider"}</button>
+    <div class="corps">
+      <div>${t.heure ? `<span class="heure">${plageHeure(t)}</span>` : ""}<span class="titre">${esc(t.titre)}</span></div>
+      <div class="meta">${meta.join(" · ")}</div>
+      ${t.note ? `<div class="note">${esc(t.note)}</div>` : ""}
+    </div>
+    <div class="actions">
+      <button type="button" class="ico-btn" data-action="modifier" data-id="${esc(t.id)}" data-date="${s}" aria-label="Modifier ${esc(t.titre)}" title="Modifier">${ico("edit")}</button>
+      <button type="button" class="ico-btn" data-action="noter" data-id="${esc(t.id)}" data-date="${s}" aria-label="Commentaire du jour pour ${esc(t.titre)}" title="Commentaire du jour">${ico("note")}</button>
+      <button type="button" class="ico-btn" data-action="dupliquer" data-id="${esc(t.id)}" data-date="${s}" aria-label="Dupliquer ${esc(t.titre)}" title="Dupliquer">${ico("copy")}</button>
+      <button type="button" class="ico-btn" data-action="supprimer" data-id="${esc(t.id)}" data-date="${s}" aria-label="Supprimer ${esc(t.titre)}" title="Supprimer">${ico("trash")}</button>
+    </div>
+  </li>`;
+}
+/** Une tâche (format compact, vue semaine) */
+function htmlPuce(t, s) {
+  const c = categorie(t.categorieId), st = statut(t, s), ok = st === "ok";
+  return `<div class="puce st-${st}" style="--cat:${esc(c.couleur)}">
+    <button type="button" class="chk" data-action="basculer" data-id="${esc(t.id)}" data-date="${s}" aria-pressed="${ok}"
+      aria-label="${ok ? "Annuler la validation de" : "Valider"} ${esc(t.titre)}">${ok ? ico("check") : ""}</button>
+    <button type="button" class="lib" data-action="modifier" data-id="${esc(t.id)}" data-date="${s}" title="${esc(t.titre)}">${t.heure ? t.heure + " " : ""}${esc(t.titre)}</button>
+  </div>`;
+}
+function htmlListeJour(s) {
+  const l = tachesDu(s);
+  if (!l.length) return `<div class="vide">Rien de prévu ce jour-là. <button type="button" class="btn mini" data-action="ajouter" data-date="${s}">+ Ajouter une tâche</button></div>`;
+  let html = "", courant = null;
+  l.forEach(t => {
+    const m = momentDe(t);
+    if (m !== courant) {
+      if (courant !== null) html += "</ul>";
+      html += `<h3 class="sous-titre">${esc(nomMoment(m))}</h3><ul class="liste">`;
+      courant = m;
+    }
+    html += htmlTache(t, s);
+  });
+  return `<div class="etapes">${html}</ul></div>`;
+}
+function htmlDateDetail(s) {
+  const f = ferie(s), h = hijri(s);
+  return `${esc(majuscule(fmtLong.format(parseYmd(s))))}${h ? " · " + esc(h) : ""}${f ? ` <span class="ferie">${esc(f)}</span>` : ""}`;
+}
+
+
+
+/* ---------- Bienfaits : textes (Coran, hadiths, adhkar) ---------- */
+/* Chaque élément : t (titre), ar (texte arabe vocalisé), fr (sens), rep (répétitions), bien (mérite), src (source). */
+const AYAT_KURSI = "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ";
+const TROIS_QUL = "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ\n\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ\n\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ";
+const FIN_BAQARA = "آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ۝ لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنتَ مَوْلَانَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ";
+
+/** Adhkar du matin (m = true) ou du soir (m = false) : même liste, formules adaptées */
+function adhkar(m) {
+  const l = [
+    { t: "Âyat al-Kursî", ar: AYAT_KURSI, rep: "1 fois",
+      fr: "Allah, point de divinité à part Lui, le Vivant, Celui qui subsiste par Lui-même. Ni somnolence ni sommeil ne Le saisissent…",
+      bien: "Celui qui la récite " + (m ? "le matin est protégé jusqu'au soir" : "le soir est protégé jusqu'au matin") + ".", src: "Al-Hâkim, An-Nasâ'î (Al-Baqara 255)" },
+    { t: "Al-Ikhlâs, Al-Falaq, An-Nâs", ar: TROIS_QUL, rep: "3 fois chacune",
+      fr: "Les trois dernières sourates du Coran.",
+      bien: "« Récite-les matin et soir trois fois, elles te suffiront contre toute chose. »", src: "Abû Dâwûd, At-Tirmidhî" },
+    m ? { t: "Le matin, la royauté est à Allah",
+      ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      fr: "Nous voici au matin et la royauté appartient à Allah… Seigneur, je Te demande le bien de ce jour et de ce qui le suit, et je me réfugie auprès de Toi contre son mal, contre la paresse, la mauvaise vieillesse, le châtiment du Feu et de la tombe.",
+      rep: "1 fois", src: "Muslim" }
+      : { t: "Le soir, la royauté est à Allah",
+      ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      fr: "Nous voici au soir et la royauté appartient à Allah… Seigneur, je Te demande le bien de cette nuit et de ce qui la suit, et je me réfugie auprès de Toi contre son mal, contre la paresse, la mauvaise vieillesse, le châtiment du Feu et de la tombe.",
+      rep: "1 fois", src: "Muslim" },
+    { t: "Par Toi nous vivons",
+      ar: m ? "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ"
+            : "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
+      fr: "Ô Allah, c'est par Toi que nous atteignons le " + (m ? "matin" : "soir") + ", par Toi que nous vivons et mourons, et vers Toi " + (m ? "est la résurrection." : "est le retour."),
+      rep: "1 fois", src: "At-Tirmidhî" },
+    { t: "Sayyid al-istighfâr (le meilleur istighfar)",
+      ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      fr: "Ô Allah, Tu es mon Seigneur, point de divinité à part Toi. Tu m'as créé et je suis Ton serviteur… Pardonne-moi, car nul autre que Toi ne pardonne les péchés.",
+      rep: "1 fois", bien: "Celui qui le dit avec conviction " + (m ? "le jour et meurt avant le soir" : "la nuit et meurt avant le matin") + " fait partie des gens du Paradis.", src: "Al-Bukhârî" },
+    { t: "Au nom d'Allah, rien ne nuit",
+      ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+      fr: "Au nom d'Allah, avec le nom de qui rien ne peut nuire sur terre ni dans le ciel. Il est Celui qui entend tout et sait tout.",
+      rep: "3 fois", bien: "Rien ne lui nuira.", src: "Abû Dâwûd, At-Tirmidhî" },
+    { t: "Je suis satisfait",
+      ar: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا",
+      fr: "Je suis satisfait d'Allah comme Seigneur, de l'islam comme religion et de Muhammad ﷺ comme prophète.",
+      rep: "3 fois", bien: "Allah s'engage à le satisfaire le Jour de la Résurrection.", src: "Abû Dâwûd, Ahmad" },
+    { t: "Allah me suffit",
+      ar: "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+      fr: "Allah me suffit, point de divinité à part Lui. En Lui je place ma confiance, Il est le Seigneur du Trône immense.",
+      rep: "7 fois", bien: "Allah lui suffit pour ce qui le préoccupe.", src: "Abû Dâwûd" },
+    { t: "Ô Vivant, ô Subsistant",
+      ar: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
+      fr: "Ô Vivant, ô Subsistant, c'est par Ta miséricorde que j'implore secours. Arrange toutes mes affaires et ne me confie pas à moi-même, ne serait-ce qu'un clin d'œil.",
+      rep: "1 fois", src: "An-Nasâ'î, Al-Hâkim" }
+  ];
+  if (m) l.push(
+    { t: "Gloire à Allah, autant que Ses créatures",
+      ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+      fr: "Gloire et louange à Allah, autant que le nombre de Ses créatures, autant qu'Il le veut, autant que le poids de Son Trône et l'encre de Ses paroles.",
+      rep: "3 fois", bien: "Dites 3 fois, ces paroles pèsent plus lourd que tout le dhikr fait de Fajr jusqu'au milieu de la matinée.", src: "Muslim" });
+  else l.push(
+    { t: "Les paroles parfaites d'Allah",
+      ar: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+      fr: "Je me réfugie dans les paroles parfaites d'Allah contre le mal de ce qu'Il a créé.",
+      rep: "3 fois", bien: "Rien ne lui nuira cette nuit-là.", src: "Muslim" },
+    { t: "Les deux derniers versets d'Al-Baqara", ar: FIN_BAQARA, rep: "1 fois, la nuit",
+      fr: "Le Messager a cru en ce qu'on a fait descendre vers lui de la part de son Seigneur, ainsi que les croyants…",
+      bien: "Celui qui les récite la nuit, ils lui suffisent.", src: "Al-Bukhârî, Muslim (Al-Baqara 285-286)" });
+  l.push(
+    { t: "Gloire et louange à Allah",
+      ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      fr: "Gloire et louange à Allah.",
+      rep: "100 fois", bien: "Personne ne viendra le Jour de la Résurrection avec mieux, sauf celui qui a dit la même chose ou plus. Ses péchés sont effacés, même s'ils sont comme l'écume de la mer.", src: "Muslim ; Al-Bukhârî" },
+    { t: "Point de divinité à part Allah",
+      ar: "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+      fr: "Point de divinité à part Allah, seul, sans associé. À Lui la royauté et la louange, et Il est capable de toute chose.",
+      rep: "10 fois (ou 100 fois dans la journée)", bien: "Dit 100 fois dans la journée : comme affranchir dix esclaves, 100 bonnes actions écrites, 100 péchés effacés, et une protection contre Satan jusqu'au soir.", src: "Al-Bukhârî, Muslim" });
+  return l;
+}
+
+const BIENFAITS = {
+  "adhkar-matin": { titre: "Adhkar du matin", ico: "sun", quand: "Après Fajr, jusqu'au lever du soleil (ou dans la matinée).",
+    intro: "« Ô vous qui croyez, invoquez Allah d'une façon abondante et glorifiez-Le matin et soir. » (Al-Ahzab 41-42). Les adhkar du matin sont une protection pour toute ta journée.",
+    items: () => adhkar(true) },
+  "adhkar-soir": { titre: "Adhkar du soir", ico: "moon", quand: "Après Asr, jusqu'au coucher du soleil (ou au début de la nuit).",
+    intro: "« Et glorifie ton Seigneur par Sa louange avant le lever du soleil et avant son coucher. » (Qâf 39). Les adhkar du soir te protègent pour la nuit.",
+    items: () => adhkar(false) },
+  istighfar: { titre: "Bienfaits de l'istighfar", ico: "leaf", quand: "À tout moment : pour toi, en camionnette, 300 fois.",
+    intro: "Demander pardon efface les péchés, ouvre les portes de la subsistance et apaise le cœur.",
+    items: () => [
+      { t: "Ta formule", ar: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+        fr: "Je demande pardon à Allah l'Immense, point de divinité à part Lui, le Vivant, le Subsistant, et je me repens à Lui.",
+        bien: "Celui qui la dit est pardonné, même s'il avait fui le combat.", src: "Abû Dâwûd, At-Tirmidhî" },
+      { t: "La pluie, les biens et les enfants", ar: "فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا ۝ يُرْسِلِ السَّمَاءَ عَلَيْكُم مِّدْرَارًا ۝ وَيُمْدِدْكُم بِأَمْوَالٍ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّاتٍ وَيَجْعَل لَّكُمْ أَنْهَارًا",
+        fr: "« Implorez le pardon de votre Seigneur, car Il est grand Pardonneur, pour qu'Il vous envoie du ciel des pluies abondantes, qu'Il vous accorde beaucoup de biens et d'enfants, et vous donne des jardins et des rivières. »", src: "Coran, Nûh 10-12" },
+      { t: "Une protection contre le châtiment", ar: "وَمَا كَانَ اللَّهُ مُعَذِّبَهُمْ وَهُمْ يَسْتَغْفِرُونَ",
+        fr: "« Et Allah n'est point tel qu'Il les châtie alors qu'ils demandent pardon. »", src: "Coran, Al-Anfâl 33" },
+      { t: "L'exemple du Prophète ﷺ", ar: "وَاللَّهِ إِنِّي لَأَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ فِي الْيَوْمِ أَكْثَرَ مِنْ سَبْعِينَ مَرَّةً",
+        fr: "« Par Allah, je demande pardon à Allah et je me repens à Lui plus de soixante-dix fois par jour. »", src: "Al-Bukhârî" },
+      { t: "Heureux celui-là", ar: "طُوبَىٰ لِمَنْ وَجَدَ فِي صَحِيفَتِهِ اسْتِغْفَارًا كَثِيرًا",
+        fr: "« Heureux celui qui trouvera dans son registre beaucoup d'istighfar. »", src: "Ibn Mâjah" }
+    ] },
+  coran: { titre: "Apprendre le Coran", ico: "book", quand: "Nouvelle page lundi, mercredi, samedi · révision chaque jour.",
+    intro: "Chaque page apprise et révisée est une lumière dans ce monde et une élévation dans l'autre.",
+    items: () => [
+      { t: "Les meilleurs d'entre vous", ar: "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
+        fr: "« Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne. »", src: "Al-Bukhârî" },
+      { t: "Double récompense pour celui qui peine", ar: "الْمَاهِرُ بِالْقُرْآنِ مَعَ السَّفَرَةِ الْكِرَامِ الْبَرَرَةِ، وَالَّذِي يَقْرَأُ الْقُرْآنَ وَيَتَتَعْتَعُ فِيهِ وَهُوَ عَلَيْهِ شَاقٌّ لَهُ أَجْرَانِ",
+        fr: "« Celui qui maîtrise le Coran sera avec les nobles anges scribes, et celui qui le récite en butant, avec difficulté, aura deux récompenses. »", src: "Al-Bukhârî, Muslim" },
+      { t: "Dix bonnes actions par lettre", ar: "مَنْ قَرَأَ حَرْفًا مِنْ كِتَابِ اللَّهِ فَلَهُ بِهِ حَسَنَةٌ، وَالْحَسَنَةُ بِعَشْرِ أَمْثَالِهَا",
+        fr: "« Celui qui lit une lettre du Livre d'Allah obtient une bonne action, et la bonne action vaut dix fois autant. »", src: "At-Tirmidhî" },
+      { t: "Un intercesseur", ar: "اقْرَءُوا الْقُرْآنَ فَإِنَّهُ يَأْتِي يَوْمَ الْقِيَامَةِ شَفِيعًا لِأَصْحَابِهِ",
+        fr: "« Lisez le Coran, car il viendra le Jour de la Résurrection intercéder pour ses compagnons. »", src: "Muslim" },
+      { t: "Lis et élève-toi", ar: "يُقَالُ لِصَاحِبِ الْقُرْآنِ: اقْرَأْ وَارْتَقِ وَرَتِّلْ كَمَا كُنْتَ تُرَتِّلُ فِي الدُّنْيَا، فَإِنَّ مَنْزِلَكَ عِنْدَ آخِرِ آيَةٍ تَقْرَؤُهَا",
+        fr: "« On dira au compagnon du Coran : lis, élève-toi et psalmodie comme tu psalmodiais ici-bas, car ta place sera au dernier verset que tu réciteras. »", src: "Abû Dâwûd, At-Tirmidhî" },
+      { t: "Pourquoi réviser", ar: "تَعَاهَدُوا هَٰذَا الْقُرْآنَ، فَوَالَّذِي نَفْسُ مُحَمَّدٍ بِيَدِهِ لَهُوَ أَشَدُّ تَفَلُّتًا مِنَ الْإِبِلِ فِي عُقُلِهَا",
+        fr: "« Entretenez ce Coran, car par Celui qui tient l'âme de Muhammad dans Sa main, il s'échappe plus vite qu'un chameau de ses entraves. » C'est pour cela que ton programme fait réviser chaque sourate une fois par semaine.", src: "Muslim" }
+    ] },
+  arabe: { titre: "Apprendre l'arabe", ico: "spark", quand: "3 séances de 2 leçons par semaine, révision 2 fois.",
+    intro: "L'arabe est la langue du Coran : l'apprendre, c'est comprendre ce que tu récites dans la prière et dans ta révision.",
+    items: () => [
+      { t: "Un Coran en arabe", ar: "إِنَّا أَنزَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ",
+        fr: "« Nous l'avons fait descendre, un Coran en arabe, afin que vous raisonniez. »", src: "Coran, Yûsuf 2" },
+      { t: "Une langue claire", ar: "بِلِسَانٍ عَرَبِيٍّ مُّبِينٍ",
+        fr: "« En une langue arabe très claire. »", src: "Coran, Ash-Shu'arâ' 195" },
+      { t: "Le chemin du savoir", ar: "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ",
+        fr: "« Quiconque emprunte un chemin à la recherche d'une science, Allah lui facilite par cela un chemin vers le Paradis. »", src: "Muslim" },
+      { t: "Parole de 'Umar", ar: "تَعَلَّمُوا الْعَرَبِيَّةَ فَإِنَّهَا مِنْ دِينِكُمْ",
+        fr: "« Apprenez l'arabe, car il fait partie de votre religion. »", src: "Parole attribuée à 'Umar ibn al-Khattâb, rapportée par Ibn Abî Shayba" }
+    ] },
+  doha: { titre: "Le mérite de Doha", ico: "sun", quand: "Du moment où le soleil est bien levé jusqu'un peu avant Dhuhr : pour toi, à la pause. De 2 à 8 rak'a.",
+    intro: "La prière du matin de ceux qui reviennent souvent vers Allah.",
+    items: () => [
+      { t: "Une aumône pour chaque articulation", ar: "يُصْبِحُ عَلَىٰ كُلِّ سُلَامَىٰ مِنْ أَحَدِكُمْ صَدَقَةٌ ... وَيُجْزِئُ مِنْ ذَٰلِكَ رَكْعَتَانِ يَرْكَعُهُمَا مِنَ الضُّحَىٰ",
+        fr: "« Chaque matin, chacune de vos articulations doit une aumône… et deux rak'a de Doha suffisent pour tout cela. »", bien: "Le corps humain compte 360 articulations : 2 rak'a règlent toute cette dette du jour.", src: "Muslim" },
+      { t: "Une recommandation du Prophète ﷺ", ar: "أَوْصَانِي خَلِيلِي ﷺ بِثَلَاثٍ: صِيَامِ ثَلَاثَةِ أَيَّامٍ مِنْ كُلِّ شَهْرٍ، وَرَكْعَتَيِ الضُّحَىٰ، وَأَنْ أُوتِرَ قَبْلَ أَنْ أَنَامَ",
+        fr: "Abû Hurayra : « Mon ami intime ﷺ m'a recommandé trois choses : jeûner trois jours chaque mois, les deux rak'a de Doha, et prier le witr avant de dormir. »", src: "Al-Bukhârî, Muslim" },
+      { t: "La prière des repentants", ar: "صَلَاةُ الْأَوَّابِينَ حِينَ تَرْمَضُ الْفِصَالُ",
+        fr: "« La prière de ceux qui reviennent à Allah, c'est quand le sable devient brûlant pour les petits chameaux. » Le meilleur moment est donc quand la chaleur monte, vers le milieu de la matinée.", src: "Muslim" }
+    ] },
+  nawafil: { titre: "Les nawafil et le witr", ico: "star", quand: "2 avant Fajr · 4 avant Dhuhr · 2 après Dhuhr · 2 après Maghrib · 2 après Isha · puis le witr.",
+    intro: "Les 12 rak'a régulières (rawâtib) accompagnent les prières obligatoires, et le witr clôt ta nuit.",
+    items: () => [
+      { t: "Une maison au Paradis", ar: "مَنْ صَلَّىٰ اثْنَتَيْ عَشْرَةَ رَكْعَةً فِي يَوْمٍ وَلَيْلَةٍ بُنِيَ لَهُ بِهِنَّ بَيْتٌ فِي الْجَنَّةِ",
+        fr: "« Celui qui prie douze rak'a dans un jour et une nuit, une maison lui est bâtie au Paradis. »", src: "Muslim" },
+      { t: "Meilleures que le monde", ar: "رَكْعَتَا الْفَجْرِ خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا",
+        fr: "« Les deux rak'a (avant) Fajr valent mieux que ce bas monde et tout ce qu'il contient. »", src: "Muslim" },
+      { t: "L'amour d'Allah", ar: "وَمَا يَزَالُ عَبْدِي يَتَقَرَّبُ إِلَيَّ بِالنَّوَافِلِ حَتَّىٰ أُحِبَّهُ",
+        fr: "Hadith qudsi : « Mon serviteur ne cesse de se rapprocher de Moi par les œuvres surérogatoires jusqu'à ce que Je l'aime. »", src: "Al-Bukhârî" },
+      { t: "Elles complètent les prières obligatoires", ar: "انْظُرُوا هَلْ لِعَبْدِي مِنْ تَطَوُّعٍ",
+        fr: "Le Jour du Jugement, s'il manque quelque chose aux prières obligatoires, Allah dira : « Regardez si Mon serviteur a des prières surérogatoires », et elles compléteront ce qui manque.", src: "Abû Dâwûd, At-Tirmidhî" },
+      { t: "Allah aime le witr", ar: "إِنَّ اللَّهَ وِتْرٌ يُحِبُّ الْوِتْرَ",
+        fr: "« Allah est Unique (witr) et Il aime l'impair (le witr). »", src: "Al-Bukhârî, Muslim" }
+    ] },
+  salawat: { titre: "Prier sur le Prophète ﷺ", ico: "star", quand: "100 fois, surtout le vendredi.",
+    intro: "Une seule salât sur le Prophète ﷺ t'en rapporte dix de la part d'Allah.",
+    items: () => [
+      { t: "L'ordre d'Allah", ar: "إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا",
+        fr: "« Allah et Ses anges prient sur le Prophète. Ô vous qui croyez, priez sur lui et adressez-lui vos salutations. »", src: "Coran, Al-Ahzâb 56" },
+      { t: "Dix pour une", ar: "مَنْ صَلَّىٰ عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا",
+        fr: "« Celui qui prie sur moi une fois, Allah prie sur lui dix fois. »", src: "Muslim" },
+      { t: "Le vendredi", ar: "فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ، فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ",
+        fr: "Au sujet du vendredi : « Multipliez-y les prières sur moi, car vos prières me sont présentées. »", src: "Abû Dâwûd, An-Nasâ'î" },
+      { t: "Tes soucis suffis", ar: "إِذًا تُكْفَىٰ هَمَّكَ وَيُغْفَرُ لَكَ ذَنْبُكَ",
+        fr: "À Ubayy ibn Ka'b, qui voulait consacrer toutes ses invocations à la salât sur le Prophète : « Alors tes soucis te seront épargnés et tes péchés pardonnés. »", src: "At-Tirmidhî" },
+      { t: "La formule complète (Ibrahimiyya)", ar: "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+        fr: "Ô Allah, prie sur Muhammad et sur la famille de Muhammad comme Tu as prié sur Ibrâhîm et sur la famille d'Ibrâhîm… et bénis-les comme Tu as béni Ibrâhîm et sa famille. Tu es Digne de louange et de gloire.", src: "Al-Bukhârî" },
+      { t: "La formule courte (pour compter 100)", ar: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ",
+        fr: "Ô Allah, prie et salue notre prophète Muhammad.", rep: "100 fois" }
+    ] },
+  kahf: { titre: "Lire Al-Kahf le vendredi", ico: "book", quand: "Du coucher du soleil jeudi au coucher du soleil vendredi.",
+    intro: "Quatre histoires, quatre épreuves : la foi (les gens de la caverne), la richesse (les deux jardins), le savoir (Mûsâ et Al-Khidr) et le pouvoir (Dhû-l-Qarnayn).",
+    items: () => [
+      { t: "Une lumière d'un vendredi à l'autre", ar: "مَنْ قَرَأَ سُورَةَ الْكَهْفِ فِي يَوْمِ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ",
+        fr: "« Celui qui lit la sourate Al-Kahf le vendredi, une lumière l'éclaire entre les deux vendredis. »", src: "Al-Hâkim, Al-Bayhaqî" },
+      { t: "Protection contre le Dajjâl", ar: "مَنْ حَفِظَ عَشْرَ آيَاتٍ مِنْ أَوَّلِ سُورَةِ الْكَهْفِ عُصِمَ مِنَ الدَّجَّالِ",
+        fr: "« Celui qui apprend par cœur dix versets du début de la sourate Al-Kahf est protégé du Dajjâl. »", src: "Muslim" },
+      { t: "Le début de la sourate", ar: "الْحَمْدُ لِلَّهِ الَّذِي أَنزَلَ عَلَىٰ عَبْدِهِ الْكِتَابَ وَلَمْ يَجْعَل لَّهُ عِوَجًا",
+        fr: "« Louange à Allah qui a fait descendre sur Son serviteur le Livre, et n'y a point placé de tortuosité. »", src: "Coran, Al-Kahf 1" }
+    ] }
+};
+const ORDRE_BIENFAITS = ["adhkar-matin", "adhkar-soir", "istighfar", "coran", "arabe", "doha", "nawafil", "salawat", "kahf"];
+/** Tâche du programme → page de bienfaits correspondante */
+function bienfaitDe(t) {
+  const id = String(t.id).replace(/^tpl-/, "");
+  if (id === "adhkar-matin") return "adhkar-matin";
+  if (id === "adhkar-soir") return "adhkar-soir";
+  if (id.startsWith("istighfar")) return "istighfar";
+  if (id === "hizb" || id.startsWith("rev-") || id === "revision-pages" || id === "nouvelle-page" || id === "page-j1") return "coran";
+  if (id.startsWith("arabe")) return "arabe";
+  if (id === "doha") return "doha";
+  if (id === "nawafil") return "nawafil";
+  if (id === "salawat") return "salawat";
+  if (id === "kahf") return "kahf";
+  return null;
+}
+function pageBienfaits() {
+  const id = ui.bienfait;
+  if (!id || !BIENFAITS[id]) {
+    return `<div class="sem">
+    <div class="sem-tete"><div><h1>Bienfaits</h1><p class="sous">Le mérite de chaque adoration de ton programme</p></div></div>
+    <div class="bf-grille">${ORDRE_BIENFAITS.map(k => { const b = BIENFAITS[k];
+      return `<button type="button" class="bf-carte" data-action="bienfait" data-bf="${k}">${ico(b.ico)}<span><b>${esc(b.titre)}</b><small>${esc(b.quand)}</small></span></button>`; }).join("")}</div>
+    <p class="bf-source">Textes tirés du Coran et des recueils de hadiths (notamment Hisn al-Muslim). En cas de doute sur un texte, vérifie dans un livre ou auprès d'un imam.</p></div>`;
+  }
+  const b = BIENFAITS[id];
+  const items = b.items().map(x => `<article class="bf-item">
+      <h3>${esc(x.t)}${x.rep ? `<span class="bf-rep">${esc(x.rep)}</span>` : ""}</h3>
+      ${x.ar ? `<p class="ar" lang="ar" dir="rtl">${x.ar.split("\n\n").map(esc).join("<br><br>")}</p>` : ""}
+      ${x.fr ? `<p class="bf-fr">${esc(x.fr)}</p>` : ""}
+      ${x.bien ? `<p class="bf-bien">${ico("star", "ic-inline")} ${esc(x.bien)}</p>` : ""}
+      ${x.src ? `<p class="bf-src">${esc(x.src)}</p>` : ""}
+    </article>`).join("");
+  return `<div class="sem">
+    <div class="sem-tete"><div><h1>${esc(b.titre)}</h1><p class="sous">${esc(b.quand)}</p></div>
+      <div class="nav-sem"><button type="button" class="btn" data-action="bienfait" data-bf="">‹ Tous</button></div></div>
+    <p class="bf-intro">${esc(b.intro)}</p>
+    <div class="bf-liste">${items}</div>
+    <p class="bf-source">En cas de doute sur un texte, vérifie dans un livre ou auprès d'un imam.</p></div>`;
+}
+
+/* ---------- Page : Semaine (écran principal, téléphone) ---------- */
+const clsNote = n => n == null ? "" : n >= 16 ? "n-bon" : n >= 10 ? "n-moy" : "n-bas";
+/** Nombre d'étapes manquées d'un jour (rouges) */
+function manquesJour(s) { return tachesDu(s).filter(t => statut(t, s) === "retard").length; }
+/** Note de semaine : jours passés en entier ; aujourd'hui, seulement ce qui est fait ou manqué */
+function noteSemaine(lundi) {
+  const auj = aujourdhui();
+  if (lundi > auj) return null;
+  const b = bilanPeriode(lundi, 7, null, ajouterJours(auj, -1));
+  if (lundiDe(auj) === lundi) { const bj = bilanJour(auj), m = manquesJour(auj); b.total += bj.faits + m; b.faits += bj.faits; }
+  return note20(b);
+}
+function periodeSem(lundi) {
+  const dim = ajouterJours(lundi, 6), a = parseYmd(lundi), b = parseYmd(dim);
+  const g = a.getMonth() === b.getMonth() ? `${a.getDate()} – ${fmtCourt.format(b)}` : `${fmtCourt.format(a)} – ${fmtCourt.format(b)}`;
+  const an = dim.slice(0, 4);
+  const h1 = hijriMois(lundi), h2 = hijriMois(dim);
+  const h = h1 === h2 ? h1 : h1.replace(/\s*\d+.*$/, "") + " – " + h2;
+  return { g: g + " " + an, court: g, an, h };
+}
+function htmlLigne(t, s, futur) {
+  const c = categorie(t.categorieId), st = statut(t, s), ok = st === "ok";
+  const info = [];
+  if (t.duree) info.push(t.duree + " min");
+  const nj = etat.notesJour[cleVal(t.id, s)];
+  if (nj) info.push("« " + esc(nj) + " »");
+  if (st === "retard") info.push("non fait");
+  return `<li class="ligne st-${st}" style="--cat:${esc(c.couleur)}">
+    <button type="button" class="case" data-action="basculer" data-id="${esc(t.id)}" data-date="${s}" aria-pressed="${ok}" ${futur ? "disabled" : ""}
+      aria-label="${ok ? "Décocher" : "Cocher"} ${esc(t.titre)}">${ok ? ico("check") : st === "retard" ? ico("x") : ""}</button>
+    <button type="button" class="lib2" data-action="modifier" data-id="${esc(t.id)}" data-date="${s}">
+      <span class="t">${esc(t.titre)}</span>${info.length ? `<small>${info.join(" · ")}</small>` : ""}</button>
+    ${bienfaitDe(t) ? `<button type="button" class="ico-btn bf" data-action="bienfait" data-bf="${bienfaitDe(t)}" aria-label="Bienfaits : ${esc(t.titre)}" title="Bienfaits">${ico("book")}</button>` : ""}
+    <button type="button" class="ico-btn${nj ? " plein" : ""}" data-action="noter" data-id="${esc(t.id)}" data-date="${s}" aria-label="Commentaire pour ${esc(t.titre)}" title="Commentaire du jour">${ico("note")}</button>
+  </li>`;
+}
+function pageSemaine() {
+  const auj = aujourdhui();
+  if (!ui.jourSel) ui.jourSel = auj;
+  const sel = ui.jourSel, lundi = lundiDe(sel), jours = [...Array(7)].map((_, i) => ajouterJours(lundi, i));
+  const per = periodeSem(lundi);
+  const ns = noteSemaine(lundi);
+  const bande = jours.map((s, i) => {
+    const b = bilanJour(s), passe = s <= auj;
+    const v = b.total ? b.faits * 100 / b.total : 0, r = b.total && passe ? manquesJour(s) * 100 / b.total : 0;
+    const n = passe ? note20(b) : null;
+    return `<button type="button" class="jb${s === auj ? " auj" : ""}" data-action="choisir-jour" data-date="${s}" aria-pressed="${s === sel}"
+      aria-label="${esc(fmtLong.format(parseYmd(s)))}${n != null ? ", note " + fmtNote(n) : ""}">
+      <span class="j">${JOURS_COURTS[i]}</span><span class="n">${+s.slice(8)}</span><span class="h">${esc(hijriJour(s))}</span>
+      <span class="jb-jauge" aria-hidden="true"><i class="v" style="height:${v}%"></i><i class="r" style="height:${r}%"></i></span>
+      <span class="nt">${n != null && b.total ? String(n).replace(".", ",") : ""}</span></button>`;
+  }).join("");
+  const b = bilanJour(sel), futur = sel > auj, nj = futur ? null : note20(b), f = ferie(sel), h = hijri(sel);
+  let corps = "";
+  MOMENTS.forEach(m => {
+    const l = tachesDu(sel).filter(t => momentDe(t) === m.id);
+    if (!l.length) return;
+    corps += `<div class="mo"><h3>${esc(nomMomentJour(m.id, sel))}</h3><ul>${l.map(t => htmlLigne(t, sel, futur)).join("")}</ul></div>`;
+  });
+  if (!corps) corps = `<p class="jd-info">Rien de prévu ce jour-là.</p>`;
+  const info = futur ? `<p class="jd-info">Jour à venir : tu pourras cocher le jour même.</p>`
+    : sel === auj ? "" : `<p class="jd-info">Jour passé : tu peux encore corriger tes coches.</p>`;
+  const nav = `<div class="nav-sem">
+      <button type="button" class="btn rond" data-action="sem-prec" aria-label="Semaine précédente">‹</button>
+      ${lundi !== lundiDe(auj) || sel !== auj ? `<button type="button" class="btn" data-action="sem-auj">Auj.</button>` : ""}
+      <button type="button" class="btn rond" data-action="sem-suiv" aria-label="Semaine suivante">›</button></div>`;
+  return `<div class="sem">
+  <div class="sem-tete"><div><h1>${esc(per.court)}</h1><p class="sous">${esc(per.h.replace(/ AH$/, ""))} · ${per.an}</p></div>${nav}</div>
+  <div class="resume">
+    <div><small>Note de la semaine</small><b class="${clsNote(ns)}">${fmtNote(ns)}</b></div>
+    <div><small>Série</small><b>${ico("flame", "ic-inline")} ${calc.serie} j</b></div>
+    <div><small>Points</small><b>${etat.points}</b></div>
+  </div>
+  <div class="jours-bande">${bande}</div>
+  <section class="jd" aria-live="polite">
+    <div class="jd-tete"><div><h2>${esc(majuscule(fmtLong.format(parseYmd(sel))))}</h2>
+      <p class="sous">${esc(h)}${f ? ` · <span class="ferie">${esc(f)}</span>` : ""}</p></div>
+      ${nj != null ? `<div class="jd-note"><b class="${clsNote(nj)}">${fmtNote(nj)}</b><small>${b.faits}/${b.total} faits</small></div>`
+        : `<div class="jd-note"><small>${b.total} étapes</small></div>`}</div>
+    ${nj != null ? barre(b.taux || 0, b.taux === 100) : ""}
+    ${info}${corps}
+    <div class="jd-pied"><button type="button" class="btn" data-action="ajouter" data-date="${sel}">+ Ajouter une tâche ce jour</button></div>
+  </section></div>`;
+}
+
+/* ---------- Page : Toutes les semaines ---------- */
+function premierJourDonnees() {
+  let min = aujourdhui();
+  etat.taches.forEach(t => { if (t.date && t.date < min) min = t.date; });
+  Object.keys(etat.validations).forEach(k => { const d = k.slice(k.lastIndexOf("|") + 1); if (d < min) min = d; });
+  return min;
+}
+function pageSemaines() {
+  const auj = aujourdhui(), lundiAuj = lundiDe(auj);
+  let debut = lundiDe(premierJourDonnees());
+  if (debut < ajouterJours(lundiAuj, -7 * 103)) debut = ajouterJours(lundiAuj, -7 * 103);
+  const lignes = [], notes = [];
+  for (let l = lundiAuj; l >= debut; l = ajouterJours(l, -7)) {
+    const n = noteSemaine(l);
+    if (l !== lundiAuj && n != null) notes.push(n);
+    const per = periodeSem(l);
+    const mini = [...Array(7)].map((_, i) => {
+      const s = ajouterJours(l, i), b = bilanJour(s);
+      if (s > auj || !b.total) return `<i style="height:4px"></i>`;
+      const t = b.faits / b.total;
+      return `<i style="height:${Math.max(4, Math.round(t * 30))}px;background:${t === 1 ? "var(--ok)" : t > 0 ? "var(--orange)" : "var(--rouge)"}"></i>`;
+    }).join("");
+    lignes.push(`<li><button type="button" class="ls${l === lundiAuj ? " cour" : ""}" data-action="ouvrir-semaine" data-date="${l}">
+      <span><span class="t">${l === lundiAuj ? "Cette semaine" : esc(per.g)}</span><small>${l === lundiAuj ? esc(per.g) + " · " : ""}${esc(per.h)}</small></span>
+      <span class="mini" aria-hidden="true">${mini}</span>
+      <span class="nt ${clsNote(n)}">${fmtNote(n)}</span></button></li>`);
+  }
+  const moy = notes.length ? Math.round(notes.reduce((a, b) => a + b, 0) / notes.length * 10) / 10 : null;
+  const best = notes.length ? Math.max(...notes) : null;
+  return `<div class="sem">
+  <div class="sem-tete"><div><h1>Toutes les semaines</h1><p class="sous">Touche une semaine pour l'ouvrir</p></div></div>
+  <div class="resume">
+    <div><small>Moyenne</small><b class="${clsNote(moy)}">${fmtNote(moy)}</b></div>
+    <div><small>Meilleure</small><b class="${clsNote(best)}">${fmtNote(best)}</b></div>
+    <div><small>Semaines</small><b>${lignes.length}</b></div>
+  </div>
+  ${lignes.length > 1 ? `<section class="carte graph" style="margin-bottom:12px;padding:12px">${graphiqueSemaines(Math.min(12, lignes.length < 4 ? 4 : lignes.length))}</section>` : ""}
+  <ul class="liste-sem">${lignes.join("")}</ul>
+  <p style="text-align:center;margin-top:14px"><button type="button" class="btn" data-action="page" data-page="calendrier">Voir le calendrier du mois</button></p>
+  </div>`;
+}
+
+/* ---------- Page : Aujourd'hui ---------- */
+function pageAujourdhui() {
+  const s = aujourdhui();
+  const bj = bilanJour(s), bs = bilanPeriode(lundiDe(s), 7, null, s);
+  const nv = niveau(etat.points);
+  const pctNiv = Math.round((etat.points - nv.min) * 100 / (nv.max - nv.min));
+  const [cit, src] = citationDuJour();
+  return `
+  <div class="entete"><div><h1>Aujourd'hui</h1><p class="sous">${htmlDateDetail(s)}</p></div></div>
+  <div class="grille-cartes">
+    <div class="carte"><div class="petit">Note du jour</div><div class="chiffre">${fmtNote(note20(bj))}</div>
+      <div class="petit">${bj.faits} / ${bj.total} étapes · ${bj.taux ?? 0} %</div>${barre(bj.taux || 0, bj.taux === 100)}</div>
+    <div class="carte"><div class="petit">Note de la semaine (jusqu'à aujourd'hui)</div><div class="chiffre">${fmtNote(note20(bs))}</div>
+      <div class="petit">${bs.faits} / ${bs.total} étapes · ${bs.taux ?? 0} %</div>${barre(bs.taux || 0, bs.taux === 100)}</div>
+    <div class="carte"><div class="petit">Série en cours</div><div class="chiffre">${ico("flame")} ${calc.serie} jour${calc.serie > 1 ? "s" : ""}</div>
+      <div class="petit">Record personnel : ${etat.record} jour${etat.record > 1 ? "s" : ""}</div></div>
+    <div class="carte"><div class="petit">Niveau ${nv.n} · ${esc(nv.nom)}</div><div class="chiffre">${etat.points} pts</div>
+      <div class="petit">Encore ${nv.max - etat.points} pts pour le niveau ${nv.n + 1}</div>${barre(pctNiv)}</div>
+  </div>
+  <blockquote class="citation"><p>« ${esc(cit)} »</p><footer>${esc(src)}</footer></blockquote>
+  <h2>Tâches du jour</h2>
+  ${htmlListeJour(s)}`;
+}
+
+/* ---------- Page : Calendrier (mois / semaine / jour) ---------- */
+function pageCalendrier() {
+  const d = ui.dateCal, v = ui.vueCal;
+  let titre, contenu;
+  if (v === "mois") {
+    const premier = d.slice(0, 8) + "01";
+    titre = majuscule(fmtMois.format(parseYmd(premier)));
+    const dernier = ajouterJours(ymd(new Date(+d.slice(0, 4), +d.slice(5, 7), 0, 12)), 0);
+    const h1 = hijriMois(premier), h2 = hijriMois(dernier);
+    if (h1) titre += ` <span class="petit">· ${esc(h1 === h2 ? h1 : h1.replace(/\s*\d+.*$/, "") + " – " + h2)}</span>`;
+    contenu = vueMois(premier, dernier);
+  } else if (v === "semaine") {
+    const l = lundiDe(d), dim = ajouterJours(l, 6);
+    titre = "Semaine du " + fmtCourt.format(parseYmd(l)) + " au " + fmtCourt.format(parseYmd(dim)) + " " + dim.slice(0, 4);
+    contenu = vueSemaine(l);
+  } else {
+    titre = esc(majuscule(fmtLong.format(parseYmd(d))));
+    contenu = vueJour(d);
+  }
+  const seg = (val, lib) => `<button type="button" data-action="vue" data-vue="${val}" aria-pressed="${v === val}">${lib}</button>`;
+  return `
+  <div class="entete"><h1>Calendrier</h1>
+    <div class="segment" role="group" aria-label="Choix de la vue">${seg("mois", "Mois")}${seg("semaine", "Semaine")}${seg("jour", "Jour")}</div></div>
+  <div class="barre-cal">
+    <div class="groupe">
+      <button type="button" class="btn" data-action="cal-prec" aria-label="Période précédente">‹</button>
+      <button type="button" class="btn" data-action="cal-auj">Aujourd'hui</button>
+      <button type="button" class="btn" data-action="cal-suiv" aria-label="Période suivante">›</button>
+    </div>
+    <div class="titre-cal" aria-live="polite">${titre}</div>
+  </div>
+  ${contenu}`;
+}
+function legende(mois) {
+  if (mois) return `<div class="legende" aria-label="Légende">
+    <span><i style="background:var(--ok-fond);border-color:var(--ok)"></i>100 % validé</span>
+    <span><i style="background:var(--orange-fond);border-color:var(--orange)"></i>En partie (1 à 99 %)</span>
+    <span><i style="background:var(--rouge-fond);border-color:var(--rouge)"></i>Rien de validé (0 %)</span>
+    <span><i style="background:var(--gris-fond)"></i>À venir / rien de prévu</span>
+    <span><i style="background:var(--surface);box-shadow:0 0 0 2px var(--prim)"></i>Aujourd'hui</span></div>`;
+  return `<div class="legende" aria-label="Légende">
+    <span><i style="background:var(--ok)"></i>Validé</span>
+    <span><i style="background:var(--surface2);border-color:var(--gris)"></i>À faire</span>
+    <span><i style="background:var(--rouge)"></i>Passé, non validé</span></div>`;
+}
+function vueMois(premier, dernier) {
+  const debut = lundiDe(premier), fin = ajouterJours(lundiDe(dernier), 6), auj = aujourdhui();
+  let html = JOURS_COURTS.map(j => `<div class="jsem" aria-hidden="true">${j}</div>`).join("");
+  for (let s = debut; s <= fin; s = ajouterJours(s, 1)) {
+    const b = bilanJour(s), f = ferie(s), coul = couleurJour(s);
+    const cls = ["cellule", coul, s.slice(0, 7) !== premier.slice(0, 7) ? "hors" : "", s === auj ? "auj" : ""].join(" ");
+    const lib = fmtLong.format(parseYmd(s)) + (f ? ", " + f : "") + (b.total ? `, ${b.faits} sur ${b.total} validées` : ", rien de prévu");
+    html += `<button type="button" class="${cls}" data-action="ouvrir-jour" data-date="${s}" aria-label="${esc(lib)}">
+      <span class="num">${+s.slice(8)}</span><span class="hij">${esc(hijriJour(s))}</span>
+      ${f ? `<span class="fer">${esc(f)}</span>` : ""}
+      ${b.total ? `<span class="cpt">${b.faits}/${b.total}</span>` : ""}</button>`;
+  }
+  return `<div class="mois">${html}</div>${legende(true)}`;
+}
+function vueSemaine(lundi) {
+  const auj = aujourdhui();
+  const jours = [...Array(7)].map((_, i) => ajouterJours(lundi, i));
+  let html = `<div class="matrice-wrap"><table class="matrice"><thead><tr><th class="coin" scope="col"><span class="sr">Moment</span></th>`;
+  jours.forEach(s => {
+    const b = bilanJour(s), f = ferie(s);
+    html += `<th scope="col" class="${s === auj ? "auj" : ""}">
+      <button type="button" class="tete-j" data-action="ouvrir-jour" data-date="${s}">
+        <b>${esc(majuscule(fmtJourSem.format(parseYmd(s))))} ${esc(fmtCourt.format(parseYmd(s)))}</b>
+        <small>${esc(hijri(s))}</small>${f ? `<small class="fer">${esc(f)}</small>` : ""}
+      </button>
+      ${b.total && s <= auj ? `<div class="note-j">${fmtNote(note20(b))}</div>${barre(b.taux, b.taux === 100)}` : `<div class="note-j" style="color:var(--texte2);font-weight:400">${b.total ? b.total + " étapes" : ""}</div>`}
+    </th>`;
+  });
+  html += `</tr></thead><tbody>`;
+  MOMENTS.forEach(m => {
+    const cases = jours.map(s => tachesDu(s).filter(t => momentDe(t) === m.id));
+    if (!cases.some(l => l.length)) return;
+    html += `<tr><th scope="row" class="mom">${esc(nomMoment(m.id))}</th>`;
+    cases.forEach((l, i) => { html += `<td class="${jours[i] === auj ? "auj" : ""}">${l.map(t => htmlPuce(t, jours[i])).join("")}</td>`; });
+    html += `</tr>`;
+  });
+  return html + `</tbody></table></div>${legende(false)}`;
+}
+function vueJour(s) {
+  const b = bilanJour(s);
+  return `<div class="carte" style="margin-bottom:14px">
+      <div class="sous" style="margin:0">${htmlDateDetail(s)}</div>
+      ${b.total ? `<div class="petit" style="margin-top:6px">${b.faits} / ${b.total} validées · ${b.taux} % · note ${fmtNote(note20(b))}</div>${barre(b.taux, b.taux === 100)}` : ""}
+    </div>
+    ${htmlListeJour(s)}
+    <p><button type="button" class="btn" data-action="ajouter" data-date="${s}">+ Ajouter une tâche ce jour</button></p>
+    ${legende(false)}`;
+}
+
+/* ---------- Page : Stats ---------- */
+function graphique(n) {
+  const auj = aujourdhui(), W = 700, H = 230, base = 190, haut = 160;
+  const pas = W / n, larg = Math.max(4, pas * .65);
+  let barres = "";
+  for (let i = 0; i < n; i++) {
+    const s = ajouterJours(auj, i - n + 1), b = bilanJour(s);
+    const x = i * pas + (pas - larg) / 2, t = b.taux;
+    const h = t == null ? 3 : Math.max(3, t * haut / 100);
+    const coul = t == null ? "var(--gris-fond)" : t === 100 ? "var(--ok)" : t > 0 ? "var(--orange)" : "var(--rouge)";
+    const lib = fmtLong.format(parseYmd(s)) + " : " + (t == null ? "rien de prévu" : t + " %");
+    barres += `<rect x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${larg.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${coul}"><title>${esc(lib)}</title></rect>`;
+    if (n <= 7) {
+      barres += `<text x="${(x + larg / 2).toFixed(1)}" y="${base + 18}" text-anchor="middle">${esc(fmtJourSemCourt.format(parseYmd(s)))} ${+s.slice(8)}</text>`;
+      if (t != null) barres += `<text x="${(x + larg / 2).toFixed(1)}" y="${(base - h - 6).toFixed(1)}" text-anchor="middle">${t} %</text>`;
+    } else if (i % 5 === 0 || i === n - 1) {
+      barres += `<text x="${(x + larg / 2).toFixed(1)}" y="${base + 18}" text-anchor="middle">${esc(fmtCourt.format(parseYmd(s)))}</text>`;
+    }
+  }
+  const grille = [0, 50, 100].map(p => `<line x1="0" x2="${W}" y1="${base - p * haut / 100}" y2="${base - p * haut / 100}" stroke="var(--bord)" stroke-dasharray="${p ? "4 4" : ""}"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Taux de réussite des ${n} derniers jours">${grille}${barres}</svg>`;
+}
+/** Note sur 20 de chaque semaine (lundi à dimanche, jusqu'à aujourd'hui) */
+function graphiqueSemaines(n) {
+  const auj = aujourdhui(), lundiAuj = lundiDe(auj), W = 700, H = 230, base = 190, haut = 160;
+  const pas = W / n, larg = pas * .6;
+  let barres = [0, 10, 20].map(v => `<line x1="0" x2="${W}" y1="${base - v * haut / 20}" y2="${base - v * haut / 20}" stroke="var(--bord)" stroke-dasharray="${v ? "4 4" : ""}"/>`).join("");
+  for (let i = 0; i < n; i++) {
+    const l = ajouterJours(lundiAuj, (i - n + 1) * 7), note = noteSemaine(l);
+    const x = i * pas + (pas - larg) / 2, h = note == null ? 3 : Math.max(3, note * haut / 20);
+    const coul = note == null ? "var(--gris-fond)" : note >= 16 ? "var(--ok)" : note >= 10 ? "var(--orange)" : "var(--rouge)";
+    const lib = "Semaine du " + fmtCourt.format(parseYmd(l)) + " : " + (note == null ? "rien de prévu" : fmtNote(note));
+    barres += `<rect x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${larg.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${coul}"><title>${esc(lib)}</title></rect>`;
+    if (note != null) barres += `<text x="${(x + larg / 2).toFixed(1)}" y="${(base - h - 6).toFixed(1)}" text-anchor="middle">${String(note).replace(".", ",")}</text>`;
+    barres += `<text x="${(x + larg / 2).toFixed(1)}" y="${base + 18}" text-anchor="middle">${esc(fmtCourt.format(parseYmd(l)))}</text>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Note sur 20 des ${n} dernières semaines">${barres}</svg>`;
+}
+function pageStats() {
+  const bs = bilanSemaine();
+  const lundi = lundiDe(aujourdhui());
+  const lignesCat = etat.categories.map(c => {
+    const b = bilanPeriode(lundi, 7, c.id, aujourdhui());
+    if (!b.total && !calc.series[c.id] && !etat.recordsCategories[c.id]) return "";
+    return `<tr><td>${pastille(c)}${esc(c.nom)}</td><td style="min-width:110px">${b.taux ?? "–"}${b.total ? " %" : ""}${b.total ? barre(b.taux, b.taux === 100) : ""}</td>
+      <td>${ico("flame", "ic-inline")} ${calc.series[c.id] || 0}</td><td>${etat.recordsCategories[c.id] || 0}</td></tr>`;
+  }).join("");
+  const parCat = Object.entries(bs.parCat).map(([id, v]) => `<li>${pastille(categorie(id))}${esc(categorie(id).nom)} : ${v.faits}/${v.total}</li>`).join("");
+  const manques = bs.manques.slice(0, 8).map(m =>
+    `<li>${esc(m.t.titre)} <span class="petit">(${esc(fmtJourSem.format(parseYmd(m.s)))}${m.s === aujourdhui() ? ", aujourd'hui" : ""})</span></li>`).join("");
+  const segG = (n, lib) => `<button type="button" data-action="graph" data-n="${n}" aria-pressed="${ui.graph === n}">${lib}</button>`;
+  return `
+  <div class="entete"><div><h1>Statistiques</h1><p class="sous">Ta régularité en un coup d'œil</p></div>
+    <button type="button" class="btn" data-action="page" data-page="badges">${ico("medal", "ic-inline")} Mes badges</button></div>
+  <div class="grille-cartes">
+    <div class="carte"><div class="petit">Tâches validées</div><div class="chiffre">${calc.totalValides}</div></div>
+    <div class="carte"><div class="petit">Jours parfaits</div><div class="chiffre">${calc.joursParfaits}</div></div>
+    <div class="carte"><div class="petit">Semaines parfaites</div><div class="chiffre">${calc.semParf}</div></div>
+    <div class="carte"><div class="petit">Série / record</div><div class="chiffre">${ico("flame")} ${calc.serie} / ${etat.record}</div></div>
+  </div>
+  <div class="pile">
+    <section class="carte graph">
+      <div class="entete" style="margin-bottom:8px"><h2 style="margin:0">Réussite par jour</h2>
+        <div class="segment" role="group" aria-label="Période du graphique">${segG(7, "7 jours")}${segG(30, "30 jours")}</div></div>
+      ${graphique(ui.graph)}
+    </section>
+    <section class="carte graph">
+      <h2>Notes des 12 dernières semaines</h2>
+      ${graphiqueSemaines(12)}
+    </section>
+    <section class="carte">
+      <h2>Bilan de la semaine</h2>
+      <p><b>${bs.faits} / ${bs.total}</b> tâches validées depuis lundi (${bs.taux} %).
+      ${bs.meilleure ? `Meilleure catégorie : <b>${pastille(categorie(bs.meilleure.id))}${esc(categorie(bs.meilleure.id).nom)}</b> (${Math.round(bs.meilleure.taux * 100)} %).` : ""}</p>
+      ${parCat ? `<h3 class="petit">Ce qui a été fait</h3><ul>${parCat}</ul>` : ""}
+      ${manques ? `<h3 class="petit">Ce qui manque</h3><ul>${manques}</ul>${bs.manques.length > 8 ? `<p class="petit">… et ${bs.manques.length - 8} autre(s).</p>` : ""}` : ""}
+      <p class="citation" style="margin:10px 0 0"><b>${esc(bs.message)}</b></p>
+    </section>
+    <section class="carte">
+      <h2>Par catégorie</h2>
+      <table class="table-cat"><thead><tr><th>Catégorie</th><th>Cette semaine</th><th>Série</th><th>Record</th></tr></thead>
+      <tbody>${lignesCat || `<tr><td colspan="4">Pas encore de données.</td></tr>`}</tbody></table>
+    </section>
+  </div>`;
+}
+
+/* ---------- Page : Badges ---------- */
+function pageBadges() {
+  const nb = etat.badges.length;
+  return `
+  <div class="entete"><div><h1>Mes badges</h1><p class="sous">${nb} / ${BADGES.length} débloqués</p></div></div>
+  <div class="badges">${BADGES.map(b => {
+    const ok = etat.badges.includes(b.id), v = Math.min(b.val(calc) || 0, b.but);
+    return `<div class="carte badge${ok ? "" : " verrou"}">
+      <span class="em" aria-hidden="true">${ok ? ico(b.icone, "ic-lg") : ico("lock", "ic-lg")}</span>
+      <h3>${esc(b.nom)}</h3><div class="petit">${esc(b.desc)}</div>
+      ${ok ? `<div class="petit" style="margin-top:6px;color:var(--ok);font-weight:600">Débloqué</div>`
+           : `<div class="petit" style="margin-top:6px">${v} / ${b.but}</div>${barre(Math.round(v * 100 / b.but))}`}
+    </div>`;
+  }).join("")}</div>`;
+}
+
+/* ---------- Page : Réglages ---------- */
+function pageReglages() {
+  const th = etat.reglages.theme;
+  const segT = (v, l) => `<button type="button" data-action="theme" data-theme="${v}" aria-pressed="${th === v}">${l}</button>`;
+  const lignes = etat.categories.map(c => `
+    <div class="ligne-cat">
+      <span class="pastille big" style="background:${esc(c.couleur)}" aria-hidden="true"></span>
+      <input type="text" maxlength="40" value="${esc(c.nom)}" data-cat="${esc(c.id)}" data-champ="nom" aria-label="Nom de la catégorie">
+      <input type="color" value="${esc(c.couleur)}" data-cat="${esc(c.id)}" data-champ="couleur" aria-label="Couleur de ${esc(c.nom)}">
+      <button type="button" class="ico-btn" data-action="cat-suppr" data-cat="${esc(c.id)}" aria-label="Supprimer la catégorie ${esc(c.nom)}">${ico("trash")}</button>
+    </div>`).join("");
+  return `
+  <div class="entete"><div><h1>Réglages</h1><p class="sous">Tout reste sur cet appareil, sans compte ni internet.</p></div></div>
+  <div class="pile">
+    <section class="carte"><h2>Thème</h2>
+      <div class="segment" role="group" aria-label="Thème">${segT("clair", ico("sun", "ic-inline") + " Clair")}${segT("sombre", ico("moon", "ic-inline") + " Sombre")}${segT("auto", "Auto")}</div></section>
+    <section class="carte"><h2>Catégories</h2>
+      <p class="petit">Modifie le nom, l'icône (un emoji) ou la couleur : c'est enregistré automatiquement.</p>
+      ${lignes}
+      <button type="button" class="btn" data-action="cat-ajout">+ Nouvelle catégorie</button></section>
+    <section class="carte"><h2>Modèle de départ</h2>
+      <p class="petit">Les 5 prières, adhkar du matin et du soir, Coran chaque jour, sourate Al-Kahf le vendredi, jeûne le lundi et le jeudi, 30 min de lecture et 30 min d'apprentissage. Les horaires sont indicatifs : modifie-les selon ta ville.</p>
+      <button type="button" class="btn" data-action="modele">${ico("refresh", "ic-inline")} Revenir au modèle de départ</button></section>
+    <section class="carte"><h2>Sauvegarde</h2>
+      <p class="petit">Exporte régulièrement tes données dans un fichier : il te permet de les retrouver sur un autre appareil ou après avoir vidé le navigateur.</p>
+      <div class="groupe">
+        <button type="button" class="btn prim" data-action="exporter">${ico("download", "ic-inline")} Exporter (JSON)</button>
+        <button type="button" class="btn" data-action="importer">${ico("upload", "ic-inline")} Importer un fichier</button>
+        <button type="button" class="btn" data-action="coller">${ico("upload", "ic-inline")} Coller une sauvegarde</button>
+        <button type="button" class="btn danger" data-action="effacer">Tout effacer</button>
+      </div></section>
+    <p class="petit">Ma Semaine · version des données ${etat.version}</p>
+  </div>`;
+}
+
+const JOURS_LONGS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+
+/** Vue semaine : tâches quotidiennes, puis tâches de certains jours */
+/** Plage horaire d'une tâche : « 08:00 – 08:20 » */
+function plageHeure(t) {
+  if (!t.heure) return "";
+  if (!t.duree) return t.heure;
+  const [h, m] = t.heure.split(":").map(Number), fin = h * 60 + m + t.duree;
+  return t.heure + " – " + pad(Math.floor(fin / 60) % 24) + ":" + pad(fin % 60);
+}
+function sepPuces(s) {
+  let html = "", courant = null;
+  tachesDu(s).forEach(t => {
+    const m = momentDe(t);
+    if (m !== courant) { html += `<div class="sep">${esc(nomMoment(m))}</div>`; courant = m; }
+    html += htmlPuce(t, s);
+  });
+  return html;
+}
+
+/** Une ligne de la page Programme : réglage du modèle (pas de validation ici) */
+function ligneProg(t, s) {
+  const c = categorie(t.categorieId);
+  const meta = [esc(nomMoment(momentDe(t))), pastille(c) + esc(c.nom)];
+  if (t.duree) meta.push(t.duree + " min");
+  if (t.recurrence.type !== "quotidienne") meta.push(ico("refresh", "ic-inline") + " " + esc(libRecurrence(t.recurrence)));
+  if (t.dateFin) meta.push("jusqu'au " + esc(fmtCourt.format(parseYmd(t.dateFin))));
+  return `<li class="tache prog" style="--cat:${esc(c.couleur)}">
+    <div class="corps">
+      <div>${t.heure ? `<span class="heure">${plageHeure(t)}</span>` : ""}<span class="titre">${esc(t.titre)}</span></div>
+      <div class="meta">${meta.join(" · ")}</div>
+      ${t.note ? `<div class="note">${esc(t.note)}</div>` : ""}
+    </div>
+    <div class="actions">
+      <button type="button" class="ico-btn" data-action="modifier" data-id="${esc(t.id)}" data-date="${s}" aria-label="Modifier ${esc(t.titre)}" title="Modifier">${ico("edit")}</button>
+      <button type="button" class="ico-btn" data-action="supprimer" data-id="${esc(t.id)}" data-date="${s}" aria-label="Supprimer ${esc(t.titre)}" title="Supprimer">${ico("trash")}</button>
+    </div>
+  </li>`;
+}
+
+/** Page « Mon programme » : tâches quotidiennes, puis le programme de chaque jour de la semaine */
+function pageProgramme() {
+  const auj = aujourdhui(), lundi = lundiDe(auj);
+  const quot = etat.taches.filter(t => t.recurrence.type === "quotidienne").sort(triHeure);
+  let html = `
+  <div class="entete"><div><h1>Mon programme</h1><p class="sous">Tes tâches fixes : celles de chaque jour, et celles de certains jours.</p></div></div>
+  <section class="carte"><h2>Obligatoire chaque jour</h2>
+    ${quot.length ? `<ul class="liste">${quot.map(t => ligneProg(t, auj)).join("")}</ul>` : `<p class="petit">Aucune tâche quotidienne.</p>`}
+    <p><button type="button" class="btn" data-action="prog-ajout" data-rec="quotidienne" data-jour="${auj}">+ Ajouter une tâche quotidienne</button></p>
+  </section>
+  <h2 style="margin-top:22px">Spécifique à certains jours</h2>
+  <div class="pile">`;
+  for (let i = 0; i < 7; i++) {
+    const d = ajouterJours(lundi, i);
+    const l = etat.taches.filter(t => (t.recurrence.type === "jours" && t.recurrence.jours.includes(i + 1)) ||
+                                      (t.recurrence.type === "hebdo" && jourIso(t.date) === i + 1)).sort(triHeure);
+    html += `<section class="carte"><h3>${JOURS_LONGS[i]}</h3>
+      ${l.length ? `<ul class="liste">${l.map(t => ligneProg(t, d)).join("")}</ul>` : `<p class="petit">Rien de prévu ce jour-là.</p>`}
+      <p><button type="button" class="btn" data-action="prog-ajout" data-rec="jours" data-jour="${d}">+ Ajouter pour ${JOURS_LONGS[i].toLowerCase()}</button></p>
+    </section>`;
+  }
+  return html + `</div>`;
+}
+
+const PAGES = { bienfaits: pageBienfaits, semaine: pageSemaine, semaines: pageSemaines, aujourdhui: pageAujourdhui, programme: pageProgramme, calendrier: pageCalendrier, stats: pageStats, badges: pageBadges, reglages: pageReglages };
+/** Redessine la page courante et garde le focus sur le même bouton si possible */
+function rendre() {
+  const actif = document.activeElement;
+  const sel = actif && actif.dataset && actif.dataset.action
+    ? `[data-action="${actif.dataset.action}"]` + (actif.dataset.id ? `[data-id="${CSS.escape(actif.dataset.id)}"][data-date="${actif.dataset.date}"]` : "") +
+      (actif.dataset.vue ? `[data-vue="${actif.dataset.vue}"]` : "") + (actif.dataset.page ? `[data-page="${actif.dataset.page}"]` : "")
+    : null;
+  $("page").innerHTML = PAGES[ui.page]();
+  document.body.classList.toggle("sans-fab", ui.page === "bienfaits");
+  document.querySelectorAll(".nav [data-page]").forEach(b => {
+    if (b.dataset.page === ui.page) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  if (sel) { const b = document.querySelector(sel); if (b) b.focus({ preventScroll: true }); }
+}
+
+function appliquerTheme() { document.documentElement.dataset.theme = etat.reglages.theme || "auto"; }
+
+function toast(msg, cls) {
+  const t = document.createElement("div");
+  t.className = "toast" + (cls ? " " + cls : ""); t.textContent = msg;
+  $("toasts").appendChild(t);
+  setTimeout(() => t.remove(), 3800);
+}
+
+/* =========================================================
+   8. ÉVÉNEMENTS ET DÉMARRAGE
+   ========================================================= */
+const ACTIONS = {
+  page: b => { ui.page = b.dataset.page; if (ui.page === "bienfaits") ui.bienfait = null; rendre(); window.scrollTo(0, 0); },
+  basculer: b => basculer(b.dataset.id, b.dataset.date),
+  modifier: b => { const t = etat.taches.find(x => x.id === b.dataset.id); if (t) ouvrirFormulaire("modifier", t, b.dataset.date); },
+  dupliquer: b => { const t = etat.taches.find(x => x.id === b.dataset.id); if (t) ouvrirFormulaire("copie", t, b.dataset.date); },
+  supprimer: b => supprimer(b.dataset.id, b.dataset.date),
+  ajouter: b => ouvrirFormulaire("nouveau", null, b.dataset.date || (ui.page === "calendrier" && ui.vueCal === "jour" ? ui.dateCal : ui.page === "semaine" && ui.jourSel ? ui.jourSel : aujourdhui())),
+  "fermer-form": () => fermerDialog($("dlgTache")),
+  vue: b => { ui.vueCal = b.dataset.vue; rendre(); },
+  "cal-prec": () => deplacerCal(-1),
+  "cal-suiv": () => deplacerCal(1),
+  "cal-auj": () => { ui.dateCal = aujourdhui(); rendre(); },
+  "ouvrir-jour": b => { ui.page = "semaine"; ui.jourSel = b.dataset.date; rendre(); window.scrollTo(0, 0); },
+  bienfait: b => { ui.page = "bienfaits"; ui.bienfait = b.dataset.bf || null; rendre(); window.scrollTo(0, 0); },
+  "choisir-jour": b => { ui.jourSel = b.dataset.date; rendre(); },
+  "sem-prec": () => { ui.jourSel = ajouterJours(ui.jourSel || aujourdhui(), -7); rendre(); },
+  "sem-suiv": () => { ui.jourSel = ajouterJours(ui.jourSel || aujourdhui(), 7); rendre(); },
+  "sem-auj": () => { ui.jourSel = aujourdhui(); rendre(); },
+  "ouvrir-semaine": b => { const l = b.dataset.date, auj = aujourdhui(); ui.jourSel = l === lundiDe(auj) ? auj : l; ui.page = "semaine"; rendre(); window.scrollTo(0, 0); },
+  "prog-ajout": b => { ouvrirFormulaire("nouveau", null, b.dataset.jour); $("fRec").value = b.dataset.rec; majChampsRecurrence(); },
+  noter: async b => {
+    const k = cleVal(b.dataset.id, b.dataset.date);
+    const r = await demanderTexte("Commentaire du jour", "Par exemple : prière manquée, fait en partie…", etat.notesJour[k] || "", [{ v: "ok", l: "Enregistrer", prim: true }]);
+    if (r === null) return;
+    const v = r.texte;
+    if (v.trim()) etat.notesJour[k] = v.trim().slice(0, 200); else delete etat.notesJour[k];
+    sauver(); rendre();
+  },
+  graph: b => { ui.graph = Number(b.dataset.n); rendre(); },
+  theme: b => { etat.reglages.theme = b.dataset.theme; appliquerTheme(); sauver(); rendre(); },
+  exporter: () => exporter(),
+  importer: () => { $("fichierImport").value = ""; $("fichierImport").click(); },
+  effacer: () => toutEffacer(),
+  coller: () => collerSauvegarde(),
+  modele: async () => {
+    if (!await confirmer("Modèle de départ", "Remplacer toutes tes tâches par le modèle de départ ? (Tes points et badges sont conservés.)", "Remplacer", true)) return;
+    CATEGORIES_DEFAUT.forEach(c => { if (!etat.categories.some(x => x.id === c.id)) etat.categories.push({ ...c }); });
+    etat.taches = modeleDepart(aujourdhui());
+    recalculer(false); sauver(); rendre(); toast("Modèle de départ rétabli.");
+  },
+  "cat-ajout": () => {
+    etat.categories.push({ id: genId("c"), nom: "Nouvelle catégorie", couleur: "#6b8f71", icone: "•" });
+    sauver(); rendre();
+    const champs = document.querySelectorAll('.ligne-cat input[data-champ="nom"]');
+    const dernier = champs[champs.length - 1]; if (dernier) { dernier.focus(); dernier.select(); }
+  },
+  "cat-suppr": async b => {
+    const id = b.dataset.cat, n = etat.taches.filter(t => t.categorieId === id).length;
+    if (n) { toast("Cette catégorie est utilisée par " + n + " tâche(s) : change-les d'abord de catégorie."); return; }
+    if (etat.categories.length <= 1) { toast("Il faut garder au moins une catégorie."); return; }
+    if (!await confirmer("Supprimer la catégorie", "Supprimer la catégorie « " + categorie(id).nom + " » ?", "Supprimer", true)) return;
+    etat.categories = etat.categories.filter(c => c.id !== id); sauver(); rendre();
+  }
+};
+function deplacerCal(sens) {
+  const d = ui.dateCal;
+  if (ui.vueCal === "mois") ui.dateCal = ymd(new Date(+d.slice(0, 4), +d.slice(5, 7) - 1 + sens, 1, 12));
+  else ui.dateCal = ajouterJours(d, ui.vueCal === "semaine" ? 7 * sens : sens);
+  rendre();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-action]");
+  if (b && ACTIONS[b.dataset.action]) ACTIONS[b.dataset.action](b, e);
+});
+// Édition des catégories (enregistrement automatique)
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.cat && el.dataset.champ) {
+    const c = etat.categories.find(x => x.id === el.dataset.cat); if (!c) return;
+    const v = el.value.trim(); if (!v) { el.value = c[el.dataset.champ]; return; }
+    c[el.dataset.champ] = v; sauver(); toast("Catégorie enregistrée.");
+  }
+});
+$("formTache").addEventListener("submit", enregistrerFormulaire);
+$("fRec").addEventListener("change", majChampsRecurrence);
+$("fichierImport").addEventListener("change", e => { const f = e.target.files[0]; if (f) importerFichier(f); });
+// Fermer le formulaire en cliquant sur le fond
+$("dlgTache").addEventListener("click", e => { if (e.target === $("dlgTache")) fermerDialog($("dlgTache")); });
+
+/** Démarrage */
+(function demarrer() {
+  etat = charger();
+  const premierLancement = !etat;
+  if (premierLancement) etat = etatInitial();
+  if (!stockageDispo) $("alerteStockage").classList.remove("cache");
+  document.querySelectorAll("[data-ico]").forEach(el => { el.innerHTML = ico(el.dataset.ico); });
+  ui.dateCal = aujourdhui();
+  appliquerTheme();
+  recalculer(false);
+  sauver();
+  rendre();
+  if (premierLancement) toast("Bienvenue ! Ton programme de départ est prêt.");
+  // Passage à minuit : on rafraîchit
+  let jour = aujourdhui();
+  setInterval(() => { if (aujourdhui() !== jour) { jour = aujourdhui(); recalculer(false); sauver(); rendre(); } }, 60000);
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
