@@ -561,6 +561,9 @@ h2 { font-size: 1.2rem; }
 /* Pas de zoom : double-tap désactivé, champs en 16px (sinon iOS zoome dessus) */
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 input, select, textarea { font-size: max(16px, 1em); }
+.rappel-sauv { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin-bottom: 12px;
+  background: var(--orange-fond); border-radius: 14px; padding: 10px 12px; font-size: .85rem; }
+.rappel-sauv .btn { flex-shrink: 0; min-height: 38px; }
 </style>
 </head>
 <body>
@@ -678,7 +681,7 @@ input, select, textarea { font-size: max(16px, 1em); }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 21;
+const VERSION = 22;
 /** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
 const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
@@ -770,6 +773,7 @@ function etatInitial() {
     record: 0,
     recordsCategories: {},
     notesJour: {},
+    derniereSauvegarde: null,
     debutSuivi: aujourdhui() > DEBUT_SUIVI_DEFAUT ? aujourdhui() : DEBUT_SUIVI_DEFAUT,
     reglages: { theme: "auto" }
   };
@@ -844,6 +848,7 @@ function migrer(d) {
     recordsCategories: d.recordsCategories && typeof d.recordsCategories === "object" ? d.recordsCategories : {},
     notesJour: d.notesJour && typeof d.notesJour === "object" ? d.notesJour : {},
     debutSuivi: typeof d.debutSuivi === "string" ? d.debutSuivi : DEBUT_SUIVI_DEFAUT,
+    derniereSauvegarde: typeof d.derniereSauvegarde === "string" ? d.derniereSauvegarde : null,
     reglages: Object.assign({ theme: "auto" }, d.reglages || {})
   };
   res.categories = res.categories.map(c => ({
@@ -894,13 +899,33 @@ function exporter() {
       JSON.stringify(etat), [{ v: "copier", l: "Copier", prim: true, copier: true }], true);
     return;
   }
-  const blob = new Blob([JSON.stringify(etat, null, 2)], { type: "application/json" });
+  const nom = "ma-semaine-" + aujourdhui() + ".json", texte = JSON.stringify(etat, null, 2);
+  const marquer = () => { etat.derniereSauvegarde = aujourdhui(); sauver(); rendre(); };
+  // iPhone : feuille de partage → « Enregistrer dans Fichiers » → iCloud Drive
+  try {
+    const f = new File([texte], nom, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: "Sauvegarde Ma Semaine" })
+        .then(() => { marquer(); toast("Sauvegarde enregistrée."); })
+        .catch(e => { if (e && e.name !== "AbortError") toast("Sauvegarde impossible : " + e.message); });
+      return;
+    }
+  } catch (e) {}
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "ma-semaine-" + aujourdhui() + ".json";
+  a.href = URL.createObjectURL(new Blob([texte], { type: "application/json" }));
+  a.download = nom;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  toast("Sauvegarde exportée.");
+  marquer(); toast("Sauvegarde exportée.");
+}
+/** Rappel de sauvegarde : jamais faite (avec des coches) ou plus de 7 jours */
+function htmlRappelSauvegarde() {
+  if (dansCadre || !Object.keys(etat.validations).length) return "";
+  const d = etat.derniereSauvegarde;
+  const jours = d ? Math.round((parseYmd(aujourdhui()) - parseYmd(d)) / 864e5) : null;
+  if (jours !== null && jours < 7) return "";
+  return `<div class="rappel-sauv"><span>${jours === null ? "Tu n'as jamais sauvegardé tes données." : "Dernière sauvegarde il y a " + jours + " jours."}
+    Garde une copie dans iCloud Drive.</span><button type="button" class="btn prim" data-action="exporter">${ico("download", "ic-inline")} Sauvegarder</button></div>`;
 }
 
 async function importerTexte(texte) {
@@ -1823,6 +1848,7 @@ function pageSemaine() {
       <button type="button" class="btn rond" data-action="sem-suiv" aria-label="Semaine suivante">›</button></div>`;
   return `<div class="sem">
   <div class="sem-tete"><div><h1>${esc(per.court)}</h1><p class="sous">${esc(per.h.replace(/ AH$/, ""))} · ${per.an}</p></div>${nav}</div>
+  ${htmlRappelSauvegarde()}
   <div class="resume">
     <div><small>Note de la semaine</small><b class="${clsNote(ns)}">${fmtNote(ns)}</b></div>
     <div><small>Série</small><b>${ico("flame", "ic-inline")} ${calc.serie} j</b></div>
@@ -2125,9 +2151,9 @@ function pageReglages() {
       <p class="petit">Ton programme organisé par moments : adhkar, istighfar, hizb, révision d'une sourate par jour, 3 nouvelles pages, arabe, Adobe, Doha, nawafil et witr, jeûne lundi et jeudi, qiyam, Al-Kahf le vendredi.</p>
       <button type="button" class="btn" data-action="modele">${ico("refresh", "ic-inline")} Revenir au modèle de départ</button></section>
     <section class="carte"><h2>Sauvegarde</h2>
-      <p class="petit">Exporte régulièrement tes données dans un fichier : il te permet de les retrouver sur un autre appareil ou après avoir vidé le navigateur.</p>
+      <p class="petit">Tes coches restent sur ce téléphone, pas sur GitHub. « Sauvegarder dans Fichiers » ouvre le partage : choisis « Enregistrer dans Fichiers », puis iCloud Drive. Sur un nouveau téléphone, « Importer un fichier » et choisis ce fichier. ${etat.derniereSauvegarde ? "Dernière sauvegarde : " + esc(fmtLong.format(parseYmd(etat.derniereSauvegarde))) + "." : "Aucune sauvegarde pour l'instant."}</p>
       <div class="groupe">
-        <button type="button" class="btn prim" data-action="exporter">${ico("download", "ic-inline")} Exporter (JSON)</button>
+        <button type="button" class="btn prim" data-action="exporter">${ico("download", "ic-inline")} Sauvegarder dans Fichiers</button>
         <button type="button" class="btn" data-action="importer">${ico("upload", "ic-inline")} Importer un fichier</button>
         <button type="button" class="btn" data-action="coller">${ico("upload", "ic-inline")} Coller une sauvegarde</button>
         <button type="button" class="btn danger" data-action="effacer">Tout effacer</button>
