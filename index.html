@@ -549,7 +549,8 @@ h2 { font-size: 1.2rem; }
    (évite qu'iOS la laisse flotter au milieu de l'écran, surtout en mode écran d'accueil). */
 @media (max-width: 859px) {
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-  .app { display: flex; flex-direction: column; height: 100%; }
+  .app { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  dialog { max-height: calc(100% - 24px); }
   main { flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; overflow-y: auto; -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 96px; }
   .nav { position: relative; flex-shrink: 0; order: 2; }
@@ -672,7 +673,7 @@ h2 { font-size: 1.2rem; }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 18;
+const VERSION = 19;
 /** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
 const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
