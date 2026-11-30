@@ -681,7 +681,7 @@ input, select, textarea { font-size: max(16px, 1em); }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 22;
+const VERSION = 23;
 /** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
 const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
@@ -762,11 +762,27 @@ function modeleDepart(dateDebut) {
   ];
 }
 
+/** Démarrage le mardi 1er décembre 2026 : pas de page apprise la veille,
+ *  donc ce jour-là « réciter la page d'hier » devient « apprendre ta première page ». */
+function ajusterDebut(taches) {
+  const J = "2026-12-01";
+  const j1 = taches.find(t => t && t.id === "tpl-page-j1");
+  if (j1) { j1.exclusions = j1.exclusions || []; if (!j1.exclusions.includes(J)) j1.exclusions.push(J); }
+  if (!taches.some(t => t && t.id === "debut-premiere-page")) taches.push({
+    id: "debut-premiere-page", titre: "Apprendre ta première nouvelle page", categorieId: "apprentissage", date: J, heure: null,
+    moment: "soir", duree: 30, note: "Premier jour : pas de page à réciter, tu commences par apprendre une page. Tu la réciteras demain.",
+    recurrence: { type: "aucune", jours: [] }, dateFin: null, exclusions: [] });
+  if (!taches.some(t => t && t.id === "debut-recitation")) taches.push({
+    id: "debut-recitation", titre: "Réciter la page apprise hier", categorieId: "apprentissage", date: "2026-12-02", heure: null,
+    moment: "camionnette", duree: 10, note: "Ta première page, apprise mardi (J+1).",
+    recurrence: { type: "aucune", jours: [] }, dateFin: null, exclusions: [] });
+  return taches;
+}
 function etatInitial() {
   return {
     version: VERSION,
     categories: CATEGORIES_DEFAUT.map(c => ({ ...c })),
-    taches: modeleDepart(aujourdhui()),
+    taches: aujourdhui() <= "2026-12-01" ? ajusterDebut(modeleDepart(aujourdhui())) : modeleDepart(aujourdhui()),
     validations: {},
     points: 0,
     badges: [],
@@ -870,6 +886,7 @@ function migrer(d) {
     dateFin: t.dateFin || null,
     exclusions: Array.isArray(t.exclusions) ? t.exclusions : []
   }));
+  if (v < 23 && Array.isArray(res.taches)) ajusterDebut(res.taches);
   // Version 17 : le suivi commence le 1er décembre 2026 ; les coches d'avant sont retirées.
   if (v < 17) {
     [res.validations, res.notesJour].forEach(o => Object.keys(o).forEach(k => { if (k.slice(k.lastIndexOf("|") + 1) < res.debutSuivi) delete o[k]; }));
@@ -1747,7 +1764,7 @@ function bienfaitDe(t) {
   if (id === "adhkar-matin") return "adhkar-matin";
   if (id === "adhkar-soir") return "adhkar-soir";
   if (id.startsWith("istighfar")) return "istighfar";
-  if (id === "hizb" || id.startsWith("rev-") || id === "revision-pages" || id === "nouvelle-page" || id === "page-j1") return "coran";
+  if (id === "hizb" || id.startsWith("rev-") || id === "revision-pages" || id === "nouvelle-page" || id === "page-j1" || id.startsWith("debut-")) return "coran";
   if (id.startsWith("arabe")) return "arabe";
   if (id === "doha") return "doha";
   if (id === "nawafil") return "nawafil";
