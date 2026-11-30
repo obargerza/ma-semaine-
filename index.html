@@ -545,7 +545,16 @@ h2 { font-size: 1.2rem; }
 .bf-source { font-size: .78rem; color: var(--texte2); text-align: center; margin-top: 16px; }
 .ligne .ico-btn.bf { color: var(--prim); }
 .sans-fab .fab { display: none; }
-@media (display-mode: standalone) { main { padding-top: calc(16px + env(safe-area-inset-top)); } }
+/* Téléphone : la page défile dans <main>, la barre d'onglets n'est plus « fixed »
+   (évite qu'iOS la laisse flotter au milieu de l'écran, surtout en mode écran d'accueil). */
+@media (max-width: 859px) {
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .app { display: flex; flex-direction: column; height: 100%; }
+  main { flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 96px; }
+  .nav { position: relative; flex-shrink: 0; order: 2; }
+  .fab { position: absolute; }
+}
 </style>
 </head>
 <body>
@@ -663,7 +672,7 @@ h2 { font-size: 1.2rem; }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 17;
+const VERSION = 18;
 /** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
 const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
@@ -1527,8 +1536,8 @@ function htmlDateDetail(s) {
 
 /* ---------- Bienfaits : textes (Coran, hadiths, adhkar) ---------- */
 /* Chaque élément : t (titre), ar (texte arabe vocalisé), fr (sens), rep (répétitions), bien (mérite), src (source). */
-const AYAT_KURSI = "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ";
-const TROIS_QUL = "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ\n\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ\n\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ";
+const AYAT_KURSI = "اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ";
+const TROIS_QUL = "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ\n\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ\n\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ";
 const FIN_BAQARA = "آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ۝ لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنتَ مَوْلَانَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ";
 
 /** Adhkar du matin (m = true) ou du soir (m = false) : même liste, formules adaptées */
@@ -1541,11 +1550,11 @@ function adhkar(m) {
       fr: "Les trois dernières sourates du Coran.",
       bien: "« Récite-les matin et soir trois fois, elles te suffiront contre toute chose. »", src: "Abû Dâwûd, At-Tirmidhî" },
     m ? { t: "Le matin, la royauté est à Allah",
-      ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
       fr: "Nous voici au matin et la royauté appartient à Allah… Seigneur, je Te demande le bien de ce jour et de ce qui le suit, et je me réfugie auprès de Toi contre son mal, contre la paresse, la mauvaise vieillesse, le châtiment du Feu et de la tombe.",
       rep: "1 fois", src: "Muslim" }
       : { t: "Le soir, la royauté est à Allah",
-      ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
       fr: "Nous voici au soir et la royauté appartient à Allah… Seigneur, je Te demande le bien de cette nuit et de ce qui la suit, et je me réfugie auprès de Toi contre son mal, contre la paresse, la mauvaise vieillesse, le châtiment du Feu et de la tombe.",
       rep: "1 fois", src: "Muslim" },
     { t: "Par Toi nous vivons",
@@ -1554,7 +1563,7 @@ function adhkar(m) {
       fr: "Ô Allah, c'est par Toi que nous atteignons le " + (m ? "matin" : "soir") + ", par Toi que nous vivons et mourons, et vers Toi " + (m ? "est la résurrection." : "est le retour."),
       rep: "1 fois", src: "At-Tirmidhî" },
     { t: "Sayyid al-istighfâr (le meilleur istighfar)",
-      ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
       fr: "Ô Allah, Tu es mon Seigneur, point de divinité à part Toi. Tu m'as créé et je suis Ton serviteur… Pardonne-moi, car nul autre que Toi ne pardonne les péchés.",
       rep: "1 fois", bien: "Celui qui le dit avec conviction " + (m ? "le jour et meurt avant le soir" : "la nuit et meurt avant le matin") + " fait partie des gens du Paradis.", src: "Al-Bukhârî" },
     { t: "Au nom d'Allah, rien ne nuit",
@@ -1566,11 +1575,11 @@ function adhkar(m) {
       fr: "Je suis satisfait d'Allah comme Seigneur, de l'islam comme religion et de Muhammad ﷺ comme prophète.",
       rep: "3 fois", bien: "Allah s'engage à le satisfaire le Jour de la Résurrection.", src: "Abû Dâwûd, Ahmad" },
     { t: "Allah me suffit",
-      ar: "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+      ar: "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
       fr: "Allah me suffit, point de divinité à part Lui. En Lui je place ma confiance, Il est le Seigneur du Trône immense.",
       rep: "7 fois", bien: "Allah lui suffit pour ce qui le préoccupe.", src: "Abû Dâwûd" },
     { t: "Ô Vivant, ô Subsistant",
-      ar: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
+      ar: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
       fr: "Ô Vivant, ô Subsistant, c'est par Ta miséricorde que j'implore secours. Arrange toutes mes affaires et ne me confie pas à moi-même, ne serait-ce qu'un clin d'œil.",
       rep: "1 fois", src: "An-Nasâ'î, Al-Hâkim" }
   ];
@@ -1593,7 +1602,7 @@ function adhkar(m) {
       fr: "Gloire et louange à Allah.",
       rep: "100 fois", bien: "Personne ne viendra le Jour de la Résurrection avec mieux, sauf celui qui a dit la même chose ou plus. Ses péchés sont effacés, même s'ils sont comme l'écume de la mer.", src: "Muslim ; Al-Bukhârî" },
     { t: "Point de divinité à part Allah",
-      ar: "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+      ar: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
       fr: "Point de divinité à part Allah, seul, sans associé. À Lui la royauté et la louange, et Il est capable de toute chose.",
       rep: "10 fois (ou 100 fois dans la journée)", bien: "Dit 100 fois dans la journée : comme affranchir dix esclaves, 100 bonnes actions écrites, 100 péchés effacés, et une protection contre Satan jusqu'au soir.", src: "Al-Bukhârî, Muslim" });
   return l;
@@ -1609,7 +1618,7 @@ const BIENFAITS = {
   istighfar: { titre: "Bienfaits de l'istighfar", ico: "leaf", quand: "À tout moment : pour toi, en camionnette, 300 fois.",
     intro: "Demander pardon efface les péchés, ouvre les portes de la subsistance et apaise le cœur.",
     items: () => [
-      { t: "Ta formule", ar: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+      { t: "Ta formule", ar: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
         fr: "Je demande pardon à Allah l'Immense, point de divinité à part Lui, le Vivant, le Subsistant, et je me repens à Lui.",
         bien: "Celui qui la dit est pardonné, même s'il avait fui le combat.", src: "Abû Dâwûd, At-Tirmidhî" },
       { t: "La pluie, les biens et les enfants", ar: "فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا ۝ يُرْسِلِ السَّمَاءَ عَلَيْكُم مِّدْرَارًا ۝ وَيُمْدِدْكُم بِأَمْوَالٍ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّاتٍ وَيَجْعَل لَّكُمْ أَنْهَارًا",
@@ -1618,7 +1627,7 @@ const BIENFAITS = {
         fr: "« Et Allah n'est point tel qu'Il les châtie alors qu'ils demandent pardon. »", src: "Coran, Al-Anfâl 33" },
       { t: "L'exemple du Prophète ﷺ", ar: "وَاللَّهِ إِنِّي لَأَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ فِي الْيَوْمِ أَكْثَرَ مِنْ سَبْعِينَ مَرَّةً",
         fr: "« Par Allah, je demande pardon à Allah et je me repens à Lui plus de soixante-dix fois par jour. »", src: "Al-Bukhârî" },
-      { t: "Heureux celui-là", ar: "طُوبَىٰ لِمَنْ وَجَدَ فِي صَحِيفَتِهِ اسْتِغْفَارًا كَثِيرًا",
+      { t: "Heureux celui-là", ar: "طُوبَى لِمَنْ وَجَدَ فِي صَحِيفَتِهِ اسْتِغْفَارًا كَثِيرًا",
         fr: "« Heureux celui qui trouvera dans son registre beaucoup d'istighfar. »", src: "Ibn Mâjah" }
     ] },
   coran: { titre: "Apprendre le Coran", ico: "book", quand: "Nouvelle page lundi, mercredi, samedi · révision chaque jour.",
@@ -1634,7 +1643,7 @@ const BIENFAITS = {
         fr: "« Lisez le Coran, car il viendra le Jour de la Résurrection intercéder pour ses compagnons. »", src: "Muslim" },
       { t: "Lis et élève-toi", ar: "يُقَالُ لِصَاحِبِ الْقُرْآنِ: اقْرَأْ وَارْتَقِ وَرَتِّلْ كَمَا كُنْتَ تُرَتِّلُ فِي الدُّنْيَا، فَإِنَّ مَنْزِلَكَ عِنْدَ آخِرِ آيَةٍ تَقْرَؤُهَا",
         fr: "« On dira au compagnon du Coran : lis, élève-toi et psalmodie comme tu psalmodiais ici-bas, car ta place sera au dernier verset que tu réciteras. »", src: "Abû Dâwûd, At-Tirmidhî" },
-      { t: "Pourquoi réviser", ar: "تَعَاهَدُوا هَٰذَا الْقُرْآنَ، فَوَالَّذِي نَفْسُ مُحَمَّدٍ بِيَدِهِ لَهُوَ أَشَدُّ تَفَلُّتًا مِنَ الْإِبِلِ فِي عُقُلِهَا",
+      { t: "Pourquoi réviser", ar: "تَعَاهَدُوا هَذَا الْقُرْآنَ، فَوَالَّذِي نَفْسُ مُحَمَّدٍ بِيَدِهِ لَهُوَ أَشَدُّ تَفَلُّتًا مِنَ الْإِبِلِ فِي عُقُلِهَا",
         fr: "« Entretenez ce Coran, car par Celui qui tient l'âme de Muhammad dans Sa main, il s'échappe plus vite qu'un chameau de ses entraves. » C'est pour cela que ton programme fait réviser chaque sourate une fois par semaine.", src: "Muslim" }
     ] },
   arabe: { titre: "Apprendre l'arabe", ico: "spark", quand: "3 séances de 2 leçons par semaine, révision 2 fois.",
@@ -1652,9 +1661,9 @@ const BIENFAITS = {
   doha: { titre: "Le mérite de Doha", ico: "sun", quand: "Du moment où le soleil est bien levé jusqu'un peu avant Dhuhr : pour toi, à la pause. De 2 à 8 rak'a.",
     intro: "La prière du matin de ceux qui reviennent souvent vers Allah.",
     items: () => [
-      { t: "Une aumône pour chaque articulation", ar: "يُصْبِحُ عَلَىٰ كُلِّ سُلَامَىٰ مِنْ أَحَدِكُمْ صَدَقَةٌ ... وَيُجْزِئُ مِنْ ذَٰلِكَ رَكْعَتَانِ يَرْكَعُهُمَا مِنَ الضُّحَىٰ",
+      { t: "Une aumône pour chaque articulation", ar: "يُصْبِحُ عَلَى كُلِّ سُلَامَى مِنْ أَحَدِكُمْ صَدَقَةٌ ... وَيُجْزِئُ مِنْ ذَلِكَ رَكْعَتَانِ يَرْكَعُهُمَا مِنَ الضُّحَى",
         fr: "« Chaque matin, chacune de vos articulations doit une aumône… et deux rak'a de Doha suffisent pour tout cela. »", bien: "Le corps humain compte 360 articulations : 2 rak'a règlent toute cette dette du jour.", src: "Muslim" },
-      { t: "Une recommandation du Prophète ﷺ", ar: "أَوْصَانِي خَلِيلِي ﷺ بِثَلَاثٍ: صِيَامِ ثَلَاثَةِ أَيَّامٍ مِنْ كُلِّ شَهْرٍ، وَرَكْعَتَيِ الضُّحَىٰ، وَأَنْ أُوتِرَ قَبْلَ أَنْ أَنَامَ",
+      { t: "Une recommandation du Prophète ﷺ", ar: "أَوْصَانِي خَلِيلِي ﷺ بِثَلَاثٍ: صِيَامِ ثَلَاثَةِ أَيَّامٍ مِنْ كُلِّ شَهْرٍ، وَرَكْعَتَيِ الضُّحَى، وَأَنْ أُوتِرَ قَبْلَ أَنْ أَنَامَ",
         fr: "Abû Hurayra : « Mon ami intime ﷺ m'a recommandé trois choses : jeûner trois jours chaque mois, les deux rak'a de Doha, et prier le witr avant de dormir. »", src: "Al-Bukhârî, Muslim" },
       { t: "La prière des repentants", ar: "صَلَاةُ الْأَوَّابِينَ حِينَ تَرْمَضُ الْفِصَالُ",
         fr: "« La prière de ceux qui reviennent à Allah, c'est quand le sable devient brûlant pour les petits chameaux. » Le meilleur moment est donc quand la chaleur monte, vers le milieu de la matinée.", src: "Muslim" }
@@ -1662,11 +1671,11 @@ const BIENFAITS = {
   nawafil: { titre: "Les nawafil et le witr", ico: "star", quand: "2 avant Fajr · 4 avant Dhuhr · 2 après Dhuhr · 2 après Maghrib · 2 après Isha · puis le witr.",
     intro: "Les 12 rak'a régulières (rawâtib) accompagnent les prières obligatoires, et le witr clôt ta nuit.",
     items: () => [
-      { t: "Une maison au Paradis", ar: "مَنْ صَلَّىٰ اثْنَتَيْ عَشْرَةَ رَكْعَةً فِي يَوْمٍ وَلَيْلَةٍ بُنِيَ لَهُ بِهِنَّ بَيْتٌ فِي الْجَنَّةِ",
+      { t: "Une maison au Paradis", ar: "مَنْ صَلَّى اثْنَتَيْ عَشْرَةَ رَكْعَةً فِي يَوْمٍ وَلَيْلَةٍ بُنِيَ لَهُ بِهِنَّ بَيْتٌ فِي الْجَنَّةِ",
         fr: "« Celui qui prie douze rak'a dans un jour et une nuit, une maison lui est bâtie au Paradis. »", src: "Muslim" },
       { t: "Meilleures que le monde", ar: "رَكْعَتَا الْفَجْرِ خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا",
         fr: "« Les deux rak'a (avant) Fajr valent mieux que ce bas monde et tout ce qu'il contient. »", src: "Muslim" },
-      { t: "L'amour d'Allah", ar: "وَمَا يَزَالُ عَبْدِي يَتَقَرَّبُ إِلَيَّ بِالنَّوَافِلِ حَتَّىٰ أُحِبَّهُ",
+      { t: "L'amour d'Allah", ar: "وَمَا يَزَالُ عَبْدِي يَتَقَرَّبُ إِلَيَّ بِالنَّوَافِلِ حَتَّى أُحِبَّهُ",
         fr: "Hadith qudsi : « Mon serviteur ne cesse de se rapprocher de Moi par les œuvres surérogatoires jusqu'à ce que Je l'aime. »", src: "Al-Bukhârî" },
       { t: "Elles complètent les prières obligatoires", ar: "انْظُرُوا هَلْ لِعَبْدِي مِنْ تَطَوُّعٍ",
         fr: "Le Jour du Jugement, s'il manque quelque chose aux prières obligatoires, Allah dira : « Regardez si Mon serviteur a des prières surérogatoires », et elles compléteront ce qui manque.", src: "Abû Dâwûd, At-Tirmidhî" },
@@ -1678,15 +1687,15 @@ const BIENFAITS = {
     items: () => [
       { t: "L'ordre d'Allah", ar: "إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا",
         fr: "« Allah et Ses anges prient sur le Prophète. Ô vous qui croyez, priez sur lui et adressez-lui vos salutations. »", src: "Coran, Al-Ahzâb 56" },
-      { t: "Dix pour une", ar: "مَنْ صَلَّىٰ عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا",
+      { t: "Dix pour une", ar: "مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا",
         fr: "« Celui qui prie sur moi une fois, Allah prie sur lui dix fois. »", src: "Muslim" },
       { t: "Le vendredi", ar: "فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ، فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ",
         fr: "Au sujet du vendredi : « Multipliez-y les prières sur moi, car vos prières me sont présentées. »", src: "Abû Dâwûd, An-Nasâ'î" },
-      { t: "Tes soucis suffis", ar: "إِذًا تُكْفَىٰ هَمَّكَ وَيُغْفَرُ لَكَ ذَنْبُكَ",
+      { t: "Tes soucis suffis", ar: "إِذًا تُكْفَى هَمَّكَ وَيُغْفَرُ لَكَ ذَنْبُكَ",
         fr: "À Ubayy ibn Ka'b, qui voulait consacrer toutes ses invocations à la salât sur le Prophète : « Alors tes soucis te seront épargnés et tes péchés pardonnés. »", src: "At-Tirmidhî" },
-      { t: "La formule complète (Ibrahimiyya)", ar: "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+      { t: "La formule complète (Ibrahimiyya)", ar: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
         fr: "Ô Allah, prie sur Muhammad et sur la famille de Muhammad comme Tu as prié sur Ibrâhîm et sur la famille d'Ibrâhîm… et bénis-les comme Tu as béni Ibrâhîm et sa famille. Tu es Digne de louange et de gloire.", src: "Al-Bukhârî" },
-      { t: "La formule courte (pour compter 100)", ar: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ",
+      { t: "La formule courte (pour compter 100)", ar: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
         fr: "Ô Allah, prie et salue notre prophète Muhammad.", rep: "100 fois" }
     ] },
   kahf: { titre: "Lire Al-Kahf le vendredi", ico: "book", quand: "Du coucher du soleil jeudi au coucher du soleil vendredi.",
@@ -1696,7 +1705,7 @@ const BIENFAITS = {
         fr: "« Celui qui lit la sourate Al-Kahf le vendredi, une lumière l'éclaire entre les deux vendredis. »", src: "Al-Hâkim, Al-Bayhaqî" },
       { t: "Protection contre le Dajjâl", ar: "مَنْ حَفِظَ عَشْرَ آيَاتٍ مِنْ أَوَّلِ سُورَةِ الْكَهْفِ عُصِمَ مِنَ الدَّجَّالِ",
         fr: "« Celui qui apprend par cœur dix versets du début de la sourate Al-Kahf est protégé du Dajjâl. »", src: "Muslim" },
-      { t: "Le début de la sourate", ar: "الْحَمْدُ لِلَّهِ الَّذِي أَنزَلَ عَلَىٰ عَبْدِهِ الْكِتَابَ وَلَمْ يَجْعَل لَّهُ عِوَجًا",
+      { t: "Le début de la sourate", ar: "الْحَمْدُ لِلَّهِ الَّذِي أَنزَلَ عَلَى عَبْدِهِ الْكِتَابَ وَلَمْ يَجْعَل لَّهُ عِوَجًا",
         fr: "« Louange à Allah qui a fait descendre sur Son serviteur le Livre, et n'y a point placé de tortuosité. »", src: "Coran, Al-Kahf 1" }
     ] }
 };
@@ -2202,6 +2211,8 @@ function rendre() {
   if (sel) { const b = document.querySelector(sel); if (b) b.focus({ preventScroll: true }); }
 }
 
+/** Remonte en haut de la page (fenêtre et zone qui défile) */
+function haut() { window.scrollTo(0, 0); const m = $("contenu"); if (m) m.scrollTop = 0; }
 function appliquerTheme() { document.documentElement.dataset.theme = etat.reglages.theme || "auto"; }
 
 function toast(msg, cls) {
@@ -2215,7 +2226,7 @@ function toast(msg, cls) {
    8. ÉVÉNEMENTS ET DÉMARRAGE
    ========================================================= */
 const ACTIONS = {
-  page: b => { ui.page = b.dataset.page; if (ui.page === "bienfaits") ui.bienfait = null; rendre(); window.scrollTo(0, 0); },
+  page: b => { ui.page = b.dataset.page; if (ui.page === "bienfaits") ui.bienfait = null; rendre(); haut(); },
   basculer: b => basculer(b.dataset.id, b.dataset.date),
   modifier: b => { const t = etat.taches.find(x => x.id === b.dataset.id); if (t) ouvrirFormulaire("modifier", t, b.dataset.date); },
   dupliquer: b => { const t = etat.taches.find(x => x.id === b.dataset.id); if (t) ouvrirFormulaire("copie", t, b.dataset.date); },
@@ -2226,13 +2237,13 @@ const ACTIONS = {
   "cal-prec": () => deplacerCal(-1),
   "cal-suiv": () => deplacerCal(1),
   "cal-auj": () => { ui.dateCal = aujourdhui(); rendre(); },
-  "ouvrir-jour": b => { ui.page = "semaine"; ui.jourSel = b.dataset.date; rendre(); window.scrollTo(0, 0); },
-  bienfait: b => { ui.page = "bienfaits"; ui.bienfait = b.dataset.bf || null; rendre(); window.scrollTo(0, 0); },
+  "ouvrir-jour": b => { ui.page = "semaine"; ui.jourSel = b.dataset.date; rendre(); haut(); },
+  bienfait: b => { ui.page = "bienfaits"; ui.bienfait = b.dataset.bf || null; rendre(); haut(); },
   "choisir-jour": b => { ui.jourSel = b.dataset.date; rendre(); },
   "sem-prec": () => { ui.jourSel = ajouterJours(ui.jourSel || aujourdhui(), -7); rendre(); },
   "sem-suiv": () => { ui.jourSel = ajouterJours(ui.jourSel || aujourdhui(), 7); rendre(); },
   "sem-auj": () => { ui.jourSel = aujourdhui(); rendre(); },
-  "ouvrir-semaine": b => { const l = b.dataset.date, auj = aujourdhui(); ui.jourSel = l === lundiDe(auj) ? auj : l; ui.page = "semaine"; rendre(); window.scrollTo(0, 0); },
+  "ouvrir-semaine": b => { const l = b.dataset.date, auj = aujourdhui(); ui.jourSel = l === lundiDe(auj) ? auj : l; ui.page = "semaine"; rendre(); haut(); },
   "prog-ajout": b => { ouvrirFormulaire("nouveau", null, b.dataset.jour); $("fRec").value = b.dataset.rec; majChampsRecurrence(); },
   noter: async b => {
     const k = cleVal(b.dataset.id, b.dataset.date);
