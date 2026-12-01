@@ -564,6 +564,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .rappel-sauv { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin-bottom: 12px;
   background: var(--orange-fond); border-radius: 14px; padding: 10px 12px; font-size: .85rem; }
 .rappel-sauv .btn { flex-shrink: 0; min-height: 38px; }
+.etoiles { color: #c99a1e; font-size: .9em; margin-left: 4px; }
 </style>
 </head>
 <body>
@@ -682,7 +683,7 @@ input, select, textarea { font-size: max(16px, 1em); }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 26;
+const VERSION = 27;
 /** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
 const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
@@ -1155,7 +1156,7 @@ function basculer(id, s) {
   const apres = bilanJour(s).taux;
   if (apres === 100 && avantJour !== 100) {
     confettis();
-    toast("Journée complète, machaa Allah ! +50 points");
+    toast("20/20, machaa Allah ! +50 points et une étoile ★");
   }
   if (!avantSem && semaineParfaite(lundiDe(s))) toast("Semaine parfaite ! +200 points");
 }
@@ -1353,6 +1354,18 @@ function serie(test) {
   }
   return n;
 }
+/** Étoiles : journées à 20/20 dans la série en cours (bonus en plus des +50 points) */
+function etoilesSerie(n) {
+  let e = 0, s = aujourdhui(), vus = 0;
+  if (!(bilanJour(s).total && note20(bilanJour(s)) >= SEUIL_SERIE)) s = ajouterJours(s, -1);
+  while (vus < n) {
+    const b = bilanJour(s);
+    if (b.total) { vus++; if (b.taux === 100) e++; }
+    s = ajouterJours(s, -1);
+    if (s < (etat.debutSuivi || "2000-01-01")) break;
+  }
+  return e;
+}
 /** Un jour compte dans la série dès qu'il atteint 18/20 (90 % des étapes). */
 const SEUIL_SERIE = 18;
 const testJour = catId => s => { const b = bilanJour(s, catId); return b.total ? note20(b) >= SEUIL_SERIE : null; };
@@ -1414,7 +1427,7 @@ function recalculer(notifier) {
   const sg = serie(testJour(null));
   const idAdhkar = idCategorie("adhkar"), idCoran = idCategorie("coran");
   calc = {
-    ...p, serie: sg, series,
+    ...p, serie: sg, series, etoiles: etoilesSerie(sg),
     seriePrieres: serie(testPrieres),
     serieAdhkar: idAdhkar ? series[idAdhkar] : 0,
     serieCoran: idCoran ? series[idCoran] : 0
@@ -1873,7 +1886,7 @@ function pageSemaine() {
       aria-label="${esc(fmtLong.format(parseYmd(s)))}${n != null ? ", note " + fmtNote(n) : ""}">
       <span class="j">${JOURS_COURTS[i]}</span><span class="n">${+s.slice(8)}</span><span class="h">${esc(hijriJour(s))}</span>
       <span class="jb-jauge" aria-hidden="true"><i class="v" style="height:${v}%"></i><i class="r" style="height:${r}%"></i></span>
-      <span class="nt">${n != null && b.total ? String(n).replace(".", ",") : ""}</span></button>`;
+      <span class="nt">${n != null && b.total ? (b.taux === 100 ? "★ 20" : String(n).replace(".", ",")) : ""}</span></button>`;
   }).join("");
   const b = bilanJour(sel), futur = sel > auj, nj = futur ? null : note20(b), f = ferie(sel), h = hijri(sel);
   let corps = "";
@@ -1894,7 +1907,7 @@ function pageSemaine() {
   ${htmlRappelSauvegarde()}
   <div class="resume">
     <div><small>Note de la semaine</small><b class="${clsNote(ns)}">${fmtNote(ns)}</b></div>
-    <div><small>Série (jours ≥ ${SEUIL_SERIE}/20)</small><b>${ico("flame", "ic-inline")} ${calc.serie} j</b></div>
+    <div><small>Série</small><b>${ico("flame", "ic-inline")} ${calc.serie} j${calc.etoiles ? ` <span class="etoiles">★ ${calc.etoiles}</span>` : ""}</b></div>
     <div><small>Points</small><b>${etat.points}</b></div>
   </div>
   <div class="jours-bande">${bande}</div>
