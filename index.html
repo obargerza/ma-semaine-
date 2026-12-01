@@ -682,7 +682,7 @@ input, select, textarea { font-size: max(16px, 1em); }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 25;
+const VERSION = 26;
 /** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
 const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
@@ -1353,7 +1353,9 @@ function serie(test) {
   }
   return n;
 }
-const testJour = catId => s => { const b = bilanJour(s, catId); return b.total ? b.taux === 100 : null; };
+/** Un jour compte dans la série dès qu'il atteint 18/20 (90 % des étapes). */
+const SEUIL_SERIE = 18;
+const testJour = catId => s => { const b = bilanJour(s, catId); return b.total ? note20(b) >= SEUIL_SERIE : null; };
 function testPrieres(s) {
   // Nawafil et witr (les prières obligatoires ne sont pas dans le programme)
   const l = tachesDu(s).filter(t => t.id === "tpl-nawafil");
@@ -1892,7 +1894,7 @@ function pageSemaine() {
   ${htmlRappelSauvegarde()}
   <div class="resume">
     <div><small>Note de la semaine</small><b class="${clsNote(ns)}">${fmtNote(ns)}</b></div>
-    <div><small>Série</small><b>${ico("flame", "ic-inline")} ${calc.serie} j</b></div>
+    <div><small>Série (jours ≥ ${SEUIL_SERIE}/20)</small><b>${ico("flame", "ic-inline")} ${calc.serie} j</b></div>
     <div><small>Points</small><b>${etat.points}</b></div>
   </div>
   <div class="jours-bande">${bande}</div>
