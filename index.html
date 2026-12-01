@@ -682,7 +682,7 @@ input, select, textarea { font-size: max(16px, 1em); }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 24;
+const VERSION = 25;
 /** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
 const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
@@ -1665,6 +1665,27 @@ const BIENFAITS = {
   "adhkar-soir": { titre: "Adhkar du soir", ico: "moon", quand: "Après Asr, jusqu'au coucher du soleil (ou au début de la nuit).",
     intro: "« Et glorifie ton Seigneur par Sa louange avant le lever du soleil et avant son coucher. » (Qâf 39). Les adhkar du soir te protègent pour la nuit.",
     items: () => adhkar(false) },
+  "adhkar-coucher": { titre: "Adhkar du coucher", ico: "moon", quand: "Au lit, avant de dormir, après avoir fait tes ablutions.",
+    intro: "Le Prophète ﷺ ne s'endormait pas sans ces invocations : elles te protègent pendant la nuit et te font finir ta journée dans le rappel d'Allah.",
+    items: () => [
+      { t: "Les trois Qul, en soufflant dans les mains", ar: TROIS_QUL, rep: "3 fois",
+        fr: "Réunis tes mains, souffle dedans en récitant Al-Ikhlâs, Al-Falaq et An-Nâs, puis passe-les sur tout ce que tu peux atteindre de ton corps, en commençant par la tête, le visage et le devant du corps.",
+        bien: "C'est ce que faisait le Prophète ﷺ chaque nuit en se couchant.", src: "Al-Bukhârî (5017)" },
+      { t: "Âyat al-Kursî", ar: AYAT_KURSI, rep: "1 fois",
+        fr: "Allah, point de divinité à part Lui, le Vivant, Celui qui subsiste par Lui-même…",
+        bien: "Un gardien envoyé par Allah reste avec toi et Satan ne s'approche pas de toi jusqu'au matin.", src: "Al-Bukhârî (2311)" },
+      { t: "Les deux derniers versets d'Al-Baqara", ar: FIN_BAQARA, rep: "1 fois",
+        fr: "Le Messager a cru en ce qu'on a fait descendre vers lui de la part de son Seigneur, ainsi que les croyants…",
+        bien: "Celui qui les récite la nuit, ils lui suffisent.", src: "Al-Bukhârî (5009), Muslim (807)" },
+      { t: "Tasbîh, tahmîd, takbîr", ar: "سُبْحَانَ اللَّهِ (٣٣)\n\nالْحَمْدُ لِلَّهِ (٣٣)\n\nاللَّهُ أَكْبَرُ (٣٤)", rep: "33 · 33 · 34",
+        fr: "Gloire à Allah 33 fois, louange à Allah 33 fois, Allah est le plus grand 34 fois.",
+        bien: "Le Prophète ﷺ l'a enseigné à 'Alî et Fâtima en leur disant que c'est meilleur pour eux qu'un serviteur.", src: "Al-Bukhârî (3113), Muslim (2727)" },
+      { t: "En Ton nom je meurs et je vis", ar: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", rep: "1 fois",
+        fr: "C'est en Ton nom, ô Allah, que je meurs et que je vis.", src: "Al-Bukhârî (6312)" },
+      { t: "Couché sur le côté droit", ar: "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+        fr: "Fais tes ablutions, couche-toi sur le côté droit et dis : « Ô Allah, je me soumets à Toi, je Te confie mon affaire, je tourne mon visage vers Toi et je m'appuie sur Toi, par désir et par crainte de Toi. Il n'y a de refuge et de salut contre Toi qu'auprès de Toi. Je crois au Livre que Tu as révélé et au Prophète que Tu as envoyé. »",
+        rep: "1 fois, en dernier", bien: "Si tu meurs cette nuit-là, tu meurs dans la fitra (la saine nature).", src: "Al-Bukhârî (247)" }
+    ] },
   istighfar: { titre: "Bienfaits de l'istighfar", ico: "leaf", quand: "À tout moment : pour toi, en camionnette, 300 fois.",
     intro: "Demander pardon efface les péchés, ouvre les portes de la subsistance et apaise le cœur.",
     items: () => [
@@ -1759,12 +1780,13 @@ const BIENFAITS = {
         fr: "« Louange à Allah qui a fait descendre sur Son serviteur le Livre, et n'y a point placé de tortuosité. »", src: "Coran, Al-Kahf 1" }
     ] }
 };
-const ORDRE_BIENFAITS = ["adhkar-matin", "adhkar-soir", "istighfar", "coran", "arabe", "doha", "nawafil", "salawat", "kahf"];
+const ORDRE_BIENFAITS = ["adhkar-matin", "adhkar-soir", "adhkar-coucher", "istighfar", "coran", "arabe", "doha", "nawafil", "salawat", "kahf"];
 /** Tâche du programme → page de bienfaits correspondante */
 function bienfaitDe(t) {
   const id = String(t.id).replace(/^tpl-/, "");
   if (id === "adhkar-matin") return "adhkar-matin";
   if (id === "adhkar-soir") return "adhkar-soir";
+  if (id === "adhkar-coucher") return "adhkar-coucher";
   if (id.startsWith("istighfar")) return "istighfar";
   if (id === "hizb" || id.startsWith("rev-") || id === "revision-pages" || id === "nouvelle-page" || id.startsWith("page-j")) return "coran";
   if (id.startsWith("arabe")) return "arabe";
