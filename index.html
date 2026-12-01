@@ -628,6 +628,7 @@ input, select, textarea { font-size: max(16px, 1em); }
             <option value="quotidienne">Tous les jours</option>
             <option value="jours">Certains jours</option>
             <option value="hebdo">Chaque semaine</option>
+            <option value="deuxjours">Un jour sur deux</option>
           </select>
         </div>
       </div>
@@ -681,7 +682,7 @@ input, select, textarea { font-size: max(16px, 1em); }
    1. ÉTAT : constantes, catégories et modèle de départ
    ========================================================= */
 const CLE_STOCKAGE = "maSemaine_v1";
-const VERSION = 23;
+const VERSION = 24;
 /** Premier jour de suivi : avant cette date, rien ne compte (ni rouge, ni note). */
 const DEBUT_SUIVI_DEFAUT = "2026-12-01";
 
@@ -725,7 +726,8 @@ function modeleDepart(dateDebut) {
     id: "tpl-" + id, titre, categorieId, date: dateDebut, heure: null, moment, duree, note: note || "",
     recurrence: rec || q, dateFin: null, exclusions: []
   });
-  const REV = "Lun Juz Amma 1/2 · Mar Juz Amma 2/2 · Mer Al-Ahzab · Jeu Al-Anfal · Ven Al-Mulk · Sam Ibrahim · Dim les 3 pages.";
+  const D2 = { type: "deuxjours", jours: [] };
+  const REV = "Lun Juz Amma 1/2 · Mar Juz Amma 2/2 · Mer Al-Ahzab · Jeu Al-Anfal · Ven Al-Mulk · Sam Ibrahim · Dim les pages de la semaine.";
   return [
     // Après Fajr (le jeûne se confirme en premier)
     TACHE_JEUNE(dateDebut),
@@ -742,8 +744,10 @@ function modeleDepart(dateDebut) {
     t("rev-anfal", "Révision : sourate Al-Anfal", "coran", "camionnette", 30, j(4), REV),
     t("rev-mulk", "Révision : sourate Al-Mulk", "coran", "camionnette", 10, j(5), REV + " Vendredi léger : sourate courte."),
     t("rev-ibrahim", "Révision : sourate Ibrahim", "coran", "camionnette", 20, j(6), REV),
-    t("revision-pages", "Révision : les 3 pages de la semaine", "coran", "camionnette", 30, j(7), REV + " Pages apprises lundi, mercredi et samedi (J+7)."),
-    t("page-j1", "Réciter la page apprise hier", "apprentissage", "camionnette", 10, j(2, 4), "Révision le lendemain (J+1)"),
+    t("revision-pages", "Révision : les pages de la semaine", "coran", "camionnette", 30, j(7), REV + " Toutes les pages apprises cette semaine (J+7)."),
+    // Mémorisation : une page un jour sur deux, révisée le lendemain (J+1) et le surlendemain (J+2)
+    { ...t("page-j1", "Réviser la page apprise hier (J+1)", "apprentissage", "camionnette", 10, D2, "1re révision de la page d'hier."), date: "2026-12-02" },
+    { ...t("page-j2", "Réviser la page précédente (J+2)", "apprentissage", "camionnette", 10, D2, "2e révision : la page apprise avant-hier, le jour où tu apprends la nouvelle."), date: "2026-12-03" },
     // Pause de midi
     t("doha", "Doha (2 rak.)", "adoration", "pause", 10),
     // Après le travail
@@ -752,7 +756,7 @@ function modeleDepart(dateDebut) {
     t("adobe-1", "Cours Adobe : 1re séance (1 h)", "apprentissage", "apresmidi", 60, j(3), "Mercredi : journée peu chargée"),
     t("adobe-2", "Cours Adobe : 2e séance (1 h)", "apprentissage", "apresmidi", 60, j(7), "Dimanche : jour sans travail"),
     // Soirée
-    t("nouvelle-page", "Nouvelle page à mémoriser", "apprentissage", "soir", 30, j(1, 3, 6), "3 pages par semaine : lundi, mercredi, samedi"),
+    { ...t("nouvelle-page", "Nouvelle page à mémoriser", "apprentissage", "soir", 30, D2, "Un jour sur deux. Tu la révises demain et après-demain."), date: "2026-12-01" },
     t("arabe-cours", "Cours d'arabe : 2 leçons", "apprentissage", "soir", 45, j(2, 6, 7), "3 séances par semaine"),
     t("arabe-revision", "Révision de l'arabe", "apprentissage", "soir", 20, j(1, 4), "2 fois par semaine, entre les cours"),
     // Avant de dormir
@@ -762,27 +766,11 @@ function modeleDepart(dateDebut) {
   ];
 }
 
-/** Démarrage le mardi 1er décembre 2026 : pas de page apprise la veille,
- *  donc ce jour-là « réciter la page d'hier » devient « apprendre ta première page ». */
-function ajusterDebut(taches) {
-  const J = "2026-12-01";
-  const j1 = taches.find(t => t && t.id === "tpl-page-j1");
-  if (j1) { j1.exclusions = j1.exclusions || []; if (!j1.exclusions.includes(J)) j1.exclusions.push(J); }
-  if (!taches.some(t => t && t.id === "debut-premiere-page")) taches.push({
-    id: "debut-premiere-page", titre: "Apprendre ta première nouvelle page", categorieId: "apprentissage", date: J, heure: null,
-    moment: "soir", duree: 30, note: "Premier jour : pas de page à réciter, tu commences par apprendre une page. Tu la réciteras demain.",
-    recurrence: { type: "aucune", jours: [] }, dateFin: null, exclusions: [] });
-  if (!taches.some(t => t && t.id === "debut-recitation")) taches.push({
-    id: "debut-recitation", titre: "Réciter la page apprise hier", categorieId: "apprentissage", date: "2026-12-02", heure: null,
-    moment: "camionnette", duree: 10, note: "Ta première page, apprise mardi (J+1).",
-    recurrence: { type: "aucune", jours: [] }, dateFin: null, exclusions: [] });
-  return taches;
-}
 function etatInitial() {
   return {
     version: VERSION,
     categories: CATEGORIES_DEFAUT.map(c => ({ ...c })),
-    taches: aujourdhui() <= "2026-12-01" ? ajusterDebut(modeleDepart(aujourdhui())) : modeleDepart(aujourdhui()),
+    taches: modeleDepart(aujourdhui()),
     validations: {},
     points: 0,
     badges: [],
@@ -886,7 +874,20 @@ function migrer(d) {
     dateFin: t.dateFin || null,
     exclusions: Array.isArray(t.exclusions) ? t.exclusions : []
   }));
-  if (v < 23 && Array.isArray(res.taches)) ajusterDebut(res.taches);
+  // Version 24 : une page un jour sur deux (à partir du 1er décembre), révisée à J+1 et J+2.
+  if (v < 24 && Array.isArray(res.taches)) {
+    const m = Object.fromEntries(modeleDepart(aujourdhui()).map(t => [t.id, t]));
+    res.taches = res.taches.filter(t => !String(t.id).startsWith("debut-"));
+    ["tpl-nouvelle-page", "tpl-page-j1", "tpl-revision-pages"].forEach(id => {
+      const t = res.taches.find(x => x.id === id);
+      if (t) Object.assign(t, { titre: m[id].titre, note: m[id].note, recurrence: m[id].recurrence, moment: m[id].moment,
+        date: id === "tpl-revision-pages" ? t.date : m[id].date, exclusions: [] });
+    });
+    if (!res.taches.some(t => t.id === "tpl-page-j2")) {
+      const i = res.taches.findIndex(t => t.id === "tpl-page-j1");
+      res.taches.splice(i + 1, 0, m["tpl-page-j2"]);
+    }
+  }
   // Version 17 : le suivi commence le 1er décembre 2026 ; les coches d'avant sont retirées.
   if (v < 17) {
     [res.validations, res.notesJour].forEach(o => Object.keys(o).forEach(k => { if (k.slice(k.lastIndexOf("|") + 1) < res.debutSuivi) delete o[k]; }));
@@ -1071,6 +1072,7 @@ function aOccurrence(t, s) {
   if (r.type === "quotidienne") return true;
   if (r.type === "jours") return (r.jours || []).includes(jourIso(s));
   if (r.type === "hebdo") return jourIso(s) === jourIso(t.date);
+  if (r.type === "deuxjours") return Math.round((parseYmd(s) - parseYmd(t.date)) / 864e5) % 2 === 0;
   return false;
 }
 /** Moments de la journée, dans l'ordre. Une tâche sans moment est placée selon son heure. */
@@ -1520,7 +1522,7 @@ function bilanSemaine() {
    ========================================================= */
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const barre = (pct, ok) => `<div class="barre${ok ? " ok" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`;
-const LIB_REC = { quotidienne: "tous les jours", hebdo: "chaque semaine" };
+const LIB_REC = { quotidienne: "tous les jours", hebdo: "chaque semaine", deuxjours: "un jour sur deux" };
 function libRecurrence(r) {
   if (r.type === "jours") return r.jours.slice().sort().map(j => JOURS_COURTS[j - 1]).join(", ");
   return LIB_REC[r.type] || "";
@@ -1764,7 +1766,7 @@ function bienfaitDe(t) {
   if (id === "adhkar-matin") return "adhkar-matin";
   if (id === "adhkar-soir") return "adhkar-soir";
   if (id.startsWith("istighfar")) return "istighfar";
-  if (id === "hizb" || id.startsWith("rev-") || id === "revision-pages" || id === "nouvelle-page" || id === "page-j1" || id.startsWith("debut-")) return "coran";
+  if (id === "hizb" || id.startsWith("rev-") || id === "revision-pages" || id === "nouvelle-page" || id.startsWith("page-j")) return "coran";
   if (id.startsWith("arabe")) return "arabe";
   if (id === "doha") return "doha";
   if (id === "nawafil") return "nawafil";
